@@ -94,41 +94,31 @@ p{margin:0 0 1em;max-width:62ch}
 </section>
 
 <style>
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
-.stick{position:sticky;top:12svh;height:76svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.stick svg{width:100%;max-width:520px;max-height:64svh;height:auto}
-.stick .mono{text-align:center;transition:opacity .3s}
-.worlds{display:flex;flex-direction:column;gap:20vh;padding:18vh 0 26vh}
-.world{min-height:44svh;justify-content:center}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .world{border-radius:28px;padding:clamp(24px,3.5vw,44px);background:var(--surface);display:flex;flex-direction:column;gap:12px}
 .world.works{background:color-mix(in srgb,var(--pink) 30%,var(--surface))}
 .world .top{display:flex;align-items:center;gap:16px}
+.world .top svg{width:clamp(96px,11vw,130px);height:auto;flex:none}
 
 .world h3{font-size:clamp(28px,3.4vw,40px)}
 .world .say{font-family:Archivo;font-weight:800;font-size:22px}
-@media(max-width:760px){.split{grid-template-columns:1fr}.stick{top:64px;height:auto;z-index:2;background:var(--bg);padding:8px 0;border-radius:0 0 24px 24px}.stick svg{max-height:32svh}.worlds{gap:30vh;padding:6vh 0 20vh}}
+@media(max-width:760px){.worlds{grid-template-columns:1fr}}
 </style>
 <section class="band" id="lumi">
   <div class="wrap">
     <p class="mono">DOUĂ LUMI, O GRĂDINĂ</p>
     <h2 style="margin-bottom:32px">Soft nights. Curious days.</h2>
-    <div class="split">
-    <div class="stick">
-      <svg id="bigcanopy" class="canopy" data-state="night" viewBox="0 0 200 200" role="img" aria-label="Disco ball sub arborele de mătase: frunzele închise se deschid pe măsură ce derulezi"></svg>
-      <p class="mono" id="canlabel">SILK STAY · SOFT NIGHTS</p>
-    </div>
-    <div class="worlds" id="worldlist">
-      <article class="world">
-        <div class="top"><div><h3>silk stay</h3><span class="mono">STAY · GARDEN · SOFT NIGHTS</span></div></div>
+    <div class="worlds">
+      <article class="world reveal">
+        <div class="top"><svg class="canopy" data-state="night" viewBox="0 0 200 200" role="img" aria-label="Disco ball cu frunzele închise, noaptea"></svg><div><h3>silk stay</h3><span class="mono">STAY · GARDEN · SOFT NIGHTS</span></div></div>
         <p class="say">Somn bun. Zile cu idei.</p>
         <p>Cazare, confort, grădină și odihnă. 30 de camere printre arborii de mătase, cu liniște noaptea și lumină dimineața.</p>
       </article>
-      <article class="world works">
-        <div class="top"><div><h3>silk works</h3><span class="mono">LAB · STUDIO · DAYTIME DISCO</span></div></div>
+      <article class="world works reveal">
+        <div class="top"><svg class="canopy" data-state="day" viewBox="0 0 200 200" role="img" aria-label="Disco ball cu frunzele deschise și floarea de mătase, ziua"></svg><div><h3>silk works</h3><span class="mono">LAB · STUDIO · DAYTIME DISCO</span></div></div>
         <p class="say">Make things. Grow ideas.</p>
         <p>Ateliere, evenimente, music studio și experimente de explorat. Pentru oameni curioși care vor să încerce ceva împreună.</p>
       </article>
-    </div>
     </div>
   </div>
 </section>
@@ -483,20 +473,7 @@ function setCanopy(svg,t){
 }
 const canopies=[...document.querySelectorAll('svg.canopy')]; canopies.forEach(buildCanopy);
 function animateCanopy(svg,from,to,dur=1600){ if(RM){setCanopy(svg,to);return;} const t0=performance.now(); const step=n=>{const p=Math.min(1,(n-t0)/dur), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2; setCanopy(svg,lerp(from,to,e)); if(p<1) requestAnimationFrame(step);}; requestAnimationFrame(step); }
-// cards: silk works opens into day; silk stay opens, then folds shut for the night
-const cardIO=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const svg=e.target; cardIO.unobserve(svg);
-  if(svg.dataset.state==='night'){ setCanopy(svg,0); setTimeout(()=>animateCanopy(svg,0,1,1800),900); } else { setCanopy(svg,1); animateCanopy(svg,1,0,1600); } }),{threshold:.5});
-canopies.filter(c=>c.id!=='frond'&&c.id!=='bigcanopy').forEach(c=>{ cardIO.observe(c); c.addEventListener('click',()=>animateCanopy(c,c._t,c._t>.5?0:1,1200)); c.style.cursor='pointer'; });
 const frond=document.getElementById('frond');
-const big=document.getElementById('bigcanopy'), wl=document.getElementById('worldlist'), cl=document.getElementById('canlabel');
-function syncBig(){
-  const r=wl.getBoundingClientRect(), vh=innerHeight;
-  const p=Math.max(0,Math.min(1,(vh*.55-r.top-vh*.25)/(r.height-vh*.9)));
-  const t=1-p; setCanopy(big,t);
-  const txt=t>.5?'SILK STAY · SOFT NIGHTS':'SILK WORKS · DAYTIME DISCO'; if(cl.textContent!==txt) cl.textContent=txt;
-}
-let bigQ=false; addEventListener('scroll',()=>{ if(!bigQ){bigQ=true;requestAnimationFrame(()=>{bigQ=false;syncBig();});} },{passive:true});
-addEventListener('resize',syncBig); syncBig();
 
 /* ---------- generative patterns ---------- */
 const pc=document.getElementById('pattern'), px=pc.getContext('2d'); const N=128; pc.width=pc.height=N;
