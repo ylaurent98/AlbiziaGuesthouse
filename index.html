@@ -124,7 +124,8 @@ p{margin:0 0 1em;max-width:62ch}
 </section>
 
 <style>
-.leafpin{background:var(--surface);overflow:hidden}
+.leafpin{background:var(--surface);overflow:clip;transition:background-color .6s,color .6s}
+.leafpin.night{background:#132320;color:#F2EFE6}
 .leafgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;min-height:100svh}
 .leafgrid svg{width:100%;max-height:70svh}
 .step{margin-bottom:32px}
@@ -132,7 +133,15 @@ p{margin:0 0 1em;max-width:62ch}
 .steps.pinning .step{position:absolute;inset:0;opacity:0;margin:0}
 .steps.pinning .step:first-child{opacity:1}
 .step h2{margin:10px 0 16px}
-@media(max-width:760px){.leafgrid{grid-template-columns:1fr;min-height:0;padding-block:24px}}
+@media(max-width:760px){
+  .leafgrid{display:block;min-height:0;padding-block:0 30svh}
+  #frond{position:sticky;top:70px;z-index:1;display:block;width:100%;height:40svh;max-height:none;padding:10px 0;background:var(--surface);transition:background-color .6s}
+  .leafpin.night #frond{background:#132320}
+  .leafpin{background-color:var(--surface)}.leafpin.night{background-color:#132320}
+  #frunze .steps{position:relative;z-index:0}
+  #frunze .step{min-height:62svh;display:flex;flex-direction:column;justify-content:center;margin:0;opacity:.18;transform:translateY(16px);transition:opacity .45s,transform .45s}
+  #frunze .step.on{opacity:1;transform:none}
+}
 </style>
 <section class="leafpin" id="frunze" aria-label="Ziua și noaptea arborelui de mătase">
   <div class="band" style="padding-block:0">
@@ -474,6 +483,23 @@ function setCanopy(svg,t){
 const canopies=[...document.querySelectorAll('svg.canopy')]; canopies.forEach(buildCanopy);
 function animateCanopy(svg,from,to,dur=1600){ if(RM){setCanopy(svg,to);return;} const t0=performance.now(); const step=n=>{const p=Math.min(1,(n-t0)/dur), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2; setCanopy(svg,lerp(from,to,e)); if(p<1) requestAnimationFrame(step);}; requestAnimationFrame(step); }
 const frond=document.getElementById('frond');
+
+/* mobile: canopy sticks at the top, steps 1-4 change on scroll */
+{
+  const sec=document.getElementById('frunze'), mSteps=[...sec.querySelectorAll('.step')], mq=matchMedia('(max-width:760px)');
+  let q=false;
+  function syncMobile(){
+    if(!mq.matches){ sec.classList.remove('night'); mSteps.forEach(x=>x.classList.remove('on')); return; }
+    const box=sec.querySelector('.steps').getBoundingClientRect(), vh=innerHeight;
+    const p=Math.max(0,Math.min(1,(vh*.55-box.top)/box.height));
+    const idx=Math.min(mSteps.length-1,Math.floor(p*mSteps.length));
+    mSteps.forEach((x,i)=>x.classList.toggle('on',i===idx));
+    const t=p<.4?lerp(.85,0,p/.4):p<.72?0:Math.min(1,(p-.72)/.18);
+    setCanopy(frond,t); sec.classList.toggle('night',idx===mSteps.length-1);
+  }
+  addEventListener('scroll',()=>{ if(!q){q=true;requestAnimationFrame(()=>{q=false;syncMobile();});} },{passive:true});
+  mq.addEventListener('change',syncMobile); addEventListener('resize',syncMobile); syncMobile();
+}
 
 /* ---------- generative patterns ---------- */
 const pc=document.getElementById('pattern'), px=pc.getContext('2d'); const N=128; pc.width=pc.height=N;
