@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>albizia · Vama Veche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Unbounded:wght@800&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: young, funky, curious; solar-punk greenhouse, not boho, not luxury
+   IDEA: a greenhouse field guide that dances: specimens, sensors, a disco ball among silk trees
+   PICTURE: a live albizia pompom you blow on like a wish; leaves that fold at night; living patterns
+   COLOUR+TYPE: per-theme tokens (Zi, Seră, Disco, Noapte), deep green ink, lime + silk pink accents; Archivo 900 / DM Sans / DM Mono
+   LAYOUT: bands edge to edge, pinned scroll chapters, arch-framed space cards, booking as a calm form */
+:root{--bg:#F4F3EE;--surface:#E8E6DC;--ink:#22332E;--muted:#55645C;--lime:#D6EB6A;--pink:#E9A6C9;--accent:#E8743F;--hero:#B3DB71;--heroInk:#FFFFFF;--fan:#FF80FF;--tip:#FFFFFF;--sun:#FFF389;--line:#22332E22;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip;transition:background .4s,color .4s}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:900;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.6vw,52px)}h3{font-size:22px;font-weight:800}
+p{margin:0 0 1em;max-width:62ch}
+.mono{font-family:"DM Mono",ui-monospace,monospace;font-size:13px;letter-spacing:.06em}
+.band{padding:clamp(56px,8vw,120px) max(5vw,18px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px "DM Sans",sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wm{font-family:Unbounded,Archivo,sans-serif;font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.wi{position:relative;display:inline-block}
+.wi svg{position:absolute;left:50%;bottom:.74em;width:1.7em;height:auto;transform:translateX(-50%);overflow:visible;z-index:1}
+.mark{display:block;overflow:visible}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:12px max(5vw,18px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:block;color:var(--ink);text-decoration:none;font-size:24px;padding-top:.75em}
+.nav nav{display:flex;gap:20px;margin-inline-start:auto;flex-wrap:wrap}
+.nav nav a{color:var(--ink);text-decoration:none;font-weight:500}
+.nav .btn{min-height:44px}
+@media(max-width:820px){.nav nav{display:none}.nav .btn{margin-inline-start:auto}}
+</style>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="albizia, acasă"><span class="wm">alb<span class="wi">ı<svg viewBox="-4 -2 108 56" aria-hidden="true"><use href="#fan"></use></svg></span>zia</span></a>
+  <nav aria-label="Secțiuni"><a href="#lumi">Stay & Works</a><a href="#spatii">Spații</a><a href="#tipare">Tipare</a><a href="#ritm">Ritmul zilei</a><a href="#rezerva">Rezervă</a></nav>
+  <a class="btn" href="#rezerva">Rezervă</a>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><mask id="fan-gap" maskUnits="userSpaceOnUse" x="-30" y="-30" width="170" height="120"><rect x="-30" y="-30" width="170" height="120" fill="white"/><circle cx="50" cy="51" r="13.5" fill="black"/></mask>
+      <path id="thr" d="M50.00 28.65L49.55 28.75L49.09 28.56L48.55 27.50L48.49 26.36L48.91 23.41L48.89 22.27L48.49 20.91L47.27 18.40L46.59 16.07L45.45 10.73L45.39 8.18L45.45 7.93L45.91 7.75L46.36 8.40L47.16 11.82L48.41 15.90L48.96 18.86L49.77 19.78L50.23 19.92L50.91 19.83L51.36 19.54L51.83 18.86L52.11 17.05L51.76 15.00L50.45 12.16L49.97 10.45L49.90 7.50L50.23 4.99L50.45 4.72L50.91 4.74L51.23 5.45L51.38 7.05L51.32 10.23L51.49 11.36L52.15 12.27L53.18 12.49L53.95 12.05L54.44 11.14L55.23 4.47L55.68 3.57L56.14 3.56L56.36 3.68L56.59 4.23L56.66 5.68L56.56 8.18L56.18 10.68L55.68 12.05L54.22 14.77L53.41 19.13L50.97 22.95L50.66 24.55L50.63 27.50L50.43 28.18L50.00 28.65ZM47.95 47.80L47.73 47.88L47.50 47.71L46.90 46.82L44.76 44.55L43.85 43.18L43.66 42.05L44.28 38.86L43.91 37.27L41.14 34.13L36.59 27.05L29.77 15.02L27.96 11.36L28.00 10.91L28.86 10.38L29.32 10.50L30.00 11.26L32.05 14.82L36.70 24.09L40.91 30.24L42.69 33.64L43.64 34.62L44.32 34.83L45.00 34.72L45.55 34.32L45.90 33.64L45.96 32.95L45.75 32.05L42.85 27.05L40.00 23.95L38.86 21.94L36.14 15.46L34.09 10.02L33.82 8.41L34.55 7.92L35.00 7.88L35.23 8.07L35.91 9.43L41.02 23.18L41.82 24.07L42.73 24.29L43.27 24.09L43.70 23.64L43.92 22.95L43.89 22.27L42.27 17.90L40.91 13.27L40.17 10.00L40.07 8.86L40.23 8.26L40.91 8.11L41.59 9.38L43.73 17.05L45.35 21.82L45.45 23.24L44.97 26.14L45.10 27.27L45.69 28.64L47.50 31.09L47.86 32.05L47.73 33.44L46.24 36.82L46.10 40.91L46.45 42.95L48.50 47.05L48.41 47.44L47.95 47.80ZM52.05 43.45L51.36 43.48L50.68 43.25L49.93 42.27L49.56 39.77L49.77 37.44L51.19 32.73L53.27 28.86L54.32 24.46L56.26 20.45L57.73 15.73L60.23 9.46L60.45 9.02L60.91 8.72L61.69 9.09L61.59 10.35L60.91 12.91L58.41 20.02L56.22 25.23L54.77 29.72L53.05 33.64L51.53 38.64L51.47 39.55L51.77 40.45L52.27 40.98L52.95 41.28L53.86 41.28L54.55 41.02L55.47 40.00L55.70 38.86L55.64 36.59L55.91 35.29L59.77 25.13L65.68 10.73L67.05 9.01L67.73 8.56L68.18 8.62L68.46 8.86L68.53 9.32L68.18 10.66L61.74 25.23L57.92 35.23L57.60 36.59L57.54 37.95L57.78 39.09L58.41 40.68L58.34 41.59L57.95 42.01L57.50 42.20L54.77 42.52L52.05 43.45ZM54.09 48.20L52.73 48.31L52.17 47.95L51.97 47.50L53.31 46.59L55.25 45.91L60.45 45.10L61.36 44.60L61.95 43.86L62.24 42.95L62.19 41.82L61.13 38.41L60.94 37.27L61.02 36.14L61.36 34.87L63.26 30.45L65.00 25.67L69.55 16.07L72.73 11.00L73.64 10.21L74.32 10.29L74.78 10.68L74.56 11.59L71.25 17.05L68.88 22.50L66.68 26.14L66.18 27.50L65.45 30.60L63.48 34.32L63.07 35.68L62.89 37.05L63.06 38.18L63.42 38.86L64.32 39.54L65.45 39.71L68.64 39.26L70.00 38.84L71.14 38.06L73.03 35.91L74.50 34.77L84.81 29.09L87.33 27.95L87.73 27.95L88.23 28.64L88.17 29.09L87.70 29.55L83.00 32.27L74.32 36.53L73.51 37.50L73.44 38.18L73.64 38.68L74.55 39.26L75.68 39.16L87.02 34.32L91.14 32.97L92.05 33.05L92.47 34.32L92.10 34.77L91.15 35.23L76.87 40.23L75.23 40.48L71.36 40.49L68.18 41.16L64.77 41.46L64.09 41.82L63.50 42.50L63.28 43.18L63.48 44.09L63.86 44.57L64.55 44.94L65.91 44.96L69.33 44.09L77.50 43.03L87.91 40.23L90.45 39.72L92.27 39.77L92.58 40.23L92.64 41.14L91.32 41.59L79.09 44.31L70.68 45.60L65.69 46.59L57.27 47.55L54.09 48.20ZM40.00 41.18L39.18 41.14L34.62 39.77L31.36 38.30L26.74 36.82L19.59 33.86L13.12 30.45L10.26 28.18L9.93 27.73L10.00 27.40L10.45 26.73L11.36 26.81L19.09 31.44L21.36 32.62L28.18 35.51L32.27 36.30L35.68 38.76L36.59 38.88L37.27 38.62L37.82 37.73L37.58 36.59L34.32 33.43L32.84 30.00L29.04 23.64L23.67 16.14L23.50 15.68L23.62 15.23L24.09 14.88L24.55 14.87L26.14 16.44L29.09 20.47L35.80 31.82L37.96 34.77L40.41 38.64L40.80 39.55L40.85 40.23L40.52 40.91L40.00 41.18ZM70.00 29.14L69.32 29.16L68.98 28.86L68.89 28.41L69.09 27.76L72.10 24.09L72.63 22.95L73.64 19.50L74.55 18.09L75.68 16.85L76.59 16.30L77.05 16.56L77.11 16.82L76.84 17.50L75.08 19.77L74.62 20.68L74.53 21.36L74.71 22.05L75.15 22.50L75.68 22.71L76.36 22.67L77.27 22.22L80.00 19.48L81.82 17.93L82.50 17.62L82.95 17.82L83.06 18.41L82.61 19.09L79.32 22.50L77.65 23.64L75.00 24.61L73.86 25.24L72.87 26.14L70.91 28.46L70.00 29.14ZM30.00 32.99L29.09 32.73L26.59 30.93L23.18 30.02L21.72 29.32L17.48 26.14L15.49 24.32L15.21 23.86L15.23 23.54L15.68 23.01L16.14 23.02L18.18 24.32L23.64 28.66L24.32 28.87L25.00 28.83L25.63 28.41L25.88 27.95L25.87 27.05L25.23 25.98L21.01 22.05L17.51 18.41L16.99 17.50L17.50 16.75L18.18 16.76L20.00 18.25L25.91 24.41L26.86 25.91L28.13 29.09L30.61 31.82L30.66 32.50L30.45 32.80L30.00 32.99ZM67.50 36.39L66.59 36.22L66.36 35.91L66.30 35.23L66.82 34.20L67.85 33.18L72.05 31.10L75.81 28.18L80.23 25.73L84.09 23.17L84.77 22.94L85.15 23.18L85.34 23.64L85.11 24.09L82.75 26.14L71.14 33.49L68.37 35.91L67.50 36.39ZM42.27 47.97L39.92 47.73L38.18 46.25L37.05 45.63L28.82 42.95L23.18 40.60L13.86 37.62L10.01 36.59L9.12 35.91L7.73 34.00L6.70 33.18L6.67 32.73L6.96 32.27L7.27 32.12L8.18 32.10L8.98 32.50L10.91 34.00L11.82 34.45L32.27 42.16L40.35 44.77L41.51 45.45L42.35 46.36L42.60 47.27L42.27 47.97ZM25.23 45.01L23.18 44.80L21.59 44.39L11.46 42.73L10.00 42.31L9.09 42.28L8.64 42.06L7.84 42.05L7.07 41.59L7.19 40.91L7.33 40.45L7.73 40.33L9.32 40.84L14.23 41.59L22.73 43.62L24.32 44.32L25.23 45.01Z"/>
+      <symbol id="fan" viewBox="-4 -2 108 56" overflow="visible">
+        <g mask="url(#fan-gap)"><g transform="rotate(8 50 51) translate(0 1)">
+          <path d="M50.00 28.65L49.55 28.75L49.09 28.56L48.55 27.50L48.49 26.36L48.91 23.41L48.89 22.27L48.49 20.91L47.27 18.40L46.59 16.07L45.45 10.73L45.39 8.18L45.45 7.93L45.91 7.75L46.36 8.40L47.16 11.82L48.41 15.90L48.96 18.86L49.77 19.78L50.23 19.92L50.91 19.83L51.36 19.54L51.83 18.86L52.11 17.05L51.76 15.00L50.45 12.16L49.97 10.45L49.90 7.50L50.23 4.99L50.45 4.72L50.91 4.74L51.23 5.45L51.38 7.05L51.32 10.23L51.49 11.36L52.15 12.27L53.18 12.49L53.95 12.05L54.44 11.14L55.23 4.47L55.68 3.57L56.14 3.56L56.36 3.68L56.59 4.23L56.66 5.68L56.56 8.18L56.18 10.68L55.68 12.05L54.22 14.77L53.41 19.13L50.97 22.95L50.66 24.55L50.63 27.50L50.43 28.18L50.00 28.65ZM47.95 47.80L47.73 47.88L47.50 47.71L46.90 46.82L44.76 44.55L43.85 43.18L43.66 42.05L44.28 38.86L43.91 37.27L41.14 34.13L36.59 27.05L29.77 15.02L27.96 11.36L28.00 10.91L28.86 10.38L29.32 10.50L30.00 11.26L32.05 14.82L36.70 24.09L40.91 30.24L42.69 33.64L43.64 34.62L44.32 34.83L45.00 34.72L45.55 34.32L45.90 33.64L45.96 32.95L45.75 32.05L42.85 27.05L40.00 23.95L38.86 21.94L36.14 15.46L34.09 10.02L33.82 8.41L34.55 7.92L35.00 7.88L35.23 8.07L35.91 9.43L41.02 23.18L41.82 24.07L42.73 24.29L43.27 24.09L43.70 23.64L43.92 22.95L43.89 22.27L42.27 17.90L40.91 13.27L40.17 10.00L40.07 8.86L40.23 8.26L40.91 8.11L41.59 9.38L43.73 17.05L45.35 21.82L45.45 23.24L44.97 26.14L45.10 27.27L45.69 28.64L47.50 31.09L47.86 32.05L47.73 33.44L46.24 36.82L46.10 40.91L46.45 42.95L48.50 47.05L48.41 47.44L47.95 47.80ZM52.05 43.45L51.36 43.48L50.68 43.25L49.93 42.27L49.56 39.77L49.77 37.44L51.19 32.73L53.27 28.86L54.32 24.46L56.26 20.45L57.73 15.73L60.23 9.46L60.45 9.02L60.91 8.72L61.69 9.09L61.59 10.35L60.91 12.91L58.41 20.02L56.22 25.23L54.77 29.72L53.05 33.64L51.53 38.64L51.47 39.55L51.77 40.45L52.27 40.98L52.95 41.28L53.86 41.28L54.55 41.02L55.47 40.00L55.70 38.86L55.64 36.59L55.91 35.29L59.77 25.13L65.68 10.73L67.05 9.01L67.73 8.56L68.18 8.62L68.46 8.86L68.53 9.32L68.18 10.66L61.74 25.23L57.92 35.23L57.60 36.59L57.54 37.95L57.78 39.09L58.41 40.68L58.34 41.59L57.95 42.01L57.50 42.20L54.77 42.52L52.05 43.45ZM54.09 48.20L52.73 48.31L52.17 47.95L51.97 47.50L53.31 46.59L55.25 45.91L60.45 45.10L61.36 44.60L61.95 43.86L62.24 42.95L62.19 41.82L61.13 38.41L60.94 37.27L61.02 36.14L61.36 34.87L63.26 30.45L65.00 25.67L69.55 16.07L72.73 11.00L73.64 10.21L74.32 10.29L74.78 10.68L74.56 11.59L71.25 17.05L68.88 22.50L66.68 26.14L66.18 27.50L65.45 30.60L63.48 34.32L63.07 35.68L62.89 37.05L63.06 38.18L63.42 38.86L64.32 39.54L65.45 39.71L68.64 39.26L70.00 38.84L71.14 38.06L73.03 35.91L74.50 34.77L84.81 29.09L87.33 27.95L87.73 27.95L88.23 28.64L88.17 29.09L87.70 29.55L83.00 32.27L74.32 36.53L73.51 37.50L73.44 38.18L73.64 38.68L74.55 39.26L75.68 39.16L87.02 34.32L91.14 32.97L92.05 33.05L92.47 34.32L92.10 34.77L91.15 35.23L76.87 40.23L75.23 40.48L71.36 40.49L68.18 41.16L64.77 41.46L64.09 41.82L63.50 42.50L63.28 43.18L63.48 44.09L63.86 44.57L64.55 44.94L65.91 44.96L69.33 44.09L77.50 43.03L87.91 40.23L90.45 39.72L92.27 39.77L92.58 40.23L92.64 41.14L91.32 41.59L79.09 44.31L70.68 45.60L65.69 46.59L57.27 47.55L54.09 48.20ZM40.00 41.18L39.18 41.14L34.62 39.77L31.36 38.30L26.74 36.82L19.59 33.86L13.12 30.45L10.26 28.18L9.93 27.73L10.00 27.40L10.45 26.73L11.36 26.81L19.09 31.44L21.36 32.62L28.18 35.51L32.27 36.30L35.68 38.76L36.59 38.88L37.27 38.62L37.82 37.73L37.58 36.59L34.32 33.43L32.84 30.00L29.04 23.64L23.67 16.14L23.50 15.68L23.62 15.23L24.09 14.88L24.55 14.87L26.14 16.44L29.09 20.47L35.80 31.82L37.96 34.77L40.41 38.64L40.80 39.55L40.85 40.23L40.52 40.91L40.00 41.18ZM70.00 29.14L69.32 29.16L68.98 28.86L68.89 28.41L69.09 27.76L72.10 24.09L72.63 22.95L73.64 19.50L74.55 18.09L75.68 16.85L76.59 16.30L77.05 16.56L77.11 16.82L76.84 17.50L75.08 19.77L74.62 20.68L74.53 21.36L74.71 22.05L75.15 22.50L75.68 22.71L76.36 22.67L77.27 22.22L80.00 19.48L81.82 17.93L82.50 17.62L82.95 17.82L83.06 18.41L82.61 19.09L79.32 22.50L77.65 23.64L75.00 24.61L73.86 25.24L72.87 26.14L70.91 28.46L70.00 29.14ZM30.00 32.99L29.09 32.73L26.59 30.93L23.18 30.02L21.72 29.32L17.48 26.14L15.49 24.32L15.21 23.86L15.23 23.54L15.68 23.01L16.14 23.02L18.18 24.32L23.64 28.66L24.32 28.87L25.00 28.83L25.63 28.41L25.88 27.95L25.87 27.05L25.23 25.98L21.01 22.05L17.51 18.41L16.99 17.50L17.50 16.75L18.18 16.76L20.00 18.25L25.91 24.41L26.86 25.91L28.13 29.09L30.61 31.82L30.66 32.50L30.45 32.80L30.00 32.99ZM67.50 36.39L66.59 36.22L66.36 35.91L66.30 35.23L66.82 34.20L67.85 33.18L72.05 31.10L75.81 28.18L80.23 25.73L84.09 23.17L84.77 22.94L85.15 23.18L85.34 23.64L85.11 24.09L82.75 26.14L71.14 33.49L68.37 35.91L67.50 36.39ZM42.27 47.97L39.92 47.73L38.18 46.25L37.05 45.63L28.82 42.95L23.18 40.60L13.86 37.62L10.01 36.59L9.12 35.91L7.73 34.00L6.70 33.18L6.67 32.73L6.96 32.27L7.27 32.12L8.18 32.10L8.98 32.50L10.91 34.00L11.82 34.45L32.27 42.16L40.35 44.77L41.51 45.45L42.35 46.36L42.60 47.27L42.27 47.97ZM25.23 45.01L23.18 44.80L21.59 44.39L11.46 42.73L10.00 42.31L9.09 42.28L8.64 42.06L7.84 42.05L7.07 41.59L7.19 40.91L7.33 40.45L7.73 40.33L9.32 40.84L14.23 41.59L22.73 43.62L24.32 44.32L25.23 45.01Z" fill-rule="evenodd" stroke-width="1.3" stroke-linejoin="round" style="fill:var(--fan);stroke:var(--fan)"/>
+          <g style="fill:var(--tip)"><circle cx="6.1" cy="32.5" r="2.09"/><circle cx="9.6" cy="26.9" r="2.09"/><circle cx="14.9" cy="22.9" r="2.09"/><circle cx="16.8" cy="16.5" r="2.09"/><circle cx="40.4" cy="7.5" r="2.09"/><circle cx="45.7" cy="7.1" r="2.09"/><circle cx="56.2" cy="2.9" r="2.09"/><circle cx="61.4" cy="8.2" r="2.09"/><circle cx="74.6" cy="9.8" r="2.09"/><circle cx="83.4" cy="17.4" r="2.09"/><circle cx="92.9" cy="33.3" r="2.09"/></g>
+        </g></g>
+        <path d="M40.5 51A9.5 9.5 0 0 1 59.5 51Z" style="fill:var(--sun)"/>
+      </symbol></defs>
+</svg>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:calc(100svh - 70px)}
+.hero h1{font-size:clamp(64px,12vw,170px);color:var(--heroInk);padding-top:.9em}
+.hero .desc{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 26px;color:var(--muted)}
+.hero .lead{font-size:clamp(19px,2vw,23px);line-height:1.45;max-width:30ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.wishbox{position:relative;aspect-ratio:1/1;border-radius:50% 50% 24px 24px;background:radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--accent) 22%,var(--surface)) 0,var(--surface) 62%);overflow:hidden}
+.wishbox canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.wishform{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.wishform input{flex:1 1 200px;min-height:48px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px "DM Sans";padding:0 18px}
+.wish-word{position:fixed;z-index:30;pointer-events:none;font:800 22px Archivo,sans-serif;color:var(--ink)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;min-height:0}.wishbox{max-width:440px;width:100%;margin:0 auto}}
+</style>
+<section class="band" id="top" style="background:var(--hero)">
+  <div class="wrap hero">
+    <div>
+      <p class="mono">VAMA VECHE · GUESTHOUSE · 30 CAMERE</p>
+      <h1 aria-label="albizia"><span class="wm">alb<span class="wi">ı<svg viewBox="-4 -2 108 56" aria-hidden="true"><use href="#fan"></use></svg></span>zia</span></h1>
+      <div class="desc mono"><span>STAY · GARDEN · SOFT NIGHTS</span><span>LAB · STUDIO · DAYTIME DISCO</span></div>
+      <p class="lead">Un loc de stat și un loc de făcut. O grădină culturală în care odihna, muzica, natura și experimentele mici se întâlnesc.</p>
+      <div class="cta"><a class="btn" href="#rezerva">Verifică disponibilitatea</a><a class="btn ghost" href="#lumi">Descoperă locul</a></div>
+    </div>
+    <div>
+      <div class="wishbox"><canvas id="wish" aria-label="Floare de mătase animată. Apasă pentru a sufla o dorință."></canvas></div>
+      <form class="wishform" id="wishform">
+        <label class="mono" for="wishtext" style="flex-basis:100%">Scrie o dorință și suflă în floare</label>
+        <input id="wishtext" maxlength="40" placeholder="ex. vară lungă" autocomplete="off">
+        <button class="btn" type="submit">Suflă o dorință</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.stick{position:sticky;top:12svh;height:76svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.stick svg{width:100%;max-width:520px;max-height:64svh;height:auto}
+.stick .mono{text-align:center;transition:opacity .3s}
+.worlds{display:flex;flex-direction:column;gap:20vh;padding:18vh 0 26vh}
+.world{min-height:44svh;justify-content:center}
+.world{border-radius:28px;padding:clamp(24px,3.5vw,44px);background:var(--surface);display:flex;flex-direction:column;gap:12px}
+.world.works{background:color-mix(in srgb,var(--pink) 30%,var(--surface))}
+.world .top{display:flex;align-items:center;gap:16px}
+
+.world h3{font-size:clamp(28px,3.4vw,40px)}
+.world .say{font-family:Archivo;font-weight:800;font-size:22px}
+@media(max-width:760px){.split{grid-template-columns:1fr}.stick{top:64px;height:auto;z-index:2;background:var(--bg);padding:8px 0;border-radius:0 0 24px 24px}.stick svg{max-height:32svh}.worlds{gap:30vh;padding:6vh 0 20vh}}
+</style>
+<section class="band" id="lumi">
+  <div class="wrap">
+    <p class="mono">DOUĂ LUMI, O GRĂDINĂ</p>
+    <h2 style="margin-bottom:32px">Soft nights. Curious days.</h2>
+    <div class="split">
+    <div class="stick">
+      <svg id="bigcanopy" class="canopy" data-state="night" viewBox="0 0 200 200" role="img" aria-label="Disco ball sub arborele de mătase: frunzele închise se deschid pe măsură ce derulezi"></svg>
+      <p class="mono" id="canlabel">SILK STAY · SOFT NIGHTS</p>
+    </div>
+    <div class="worlds" id="worldlist">
+      <article class="world">
+        <div class="top"><div><h3>silk stay</h3><span class="mono">STAY · GARDEN · SOFT NIGHTS</span></div></div>
+        <p class="say">Somn bun. Zile cu idei.</p>
+        <p>Cazare, confort, grădină și odihnă. 30 de camere printre arborii de mătase, cu liniște noaptea și lumină dimineața.</p>
+      </article>
+      <article class="world works">
+        <div class="top"><div><h3>silk works</h3><span class="mono">LAB · STUDIO · DAYTIME DISCO</span></div></div>
+        <p class="say">Make things. Grow ideas.</p>
+        <p>Ateliere, evenimente, music studio și experimente de explorat. Pentru oameni curioși care vor să încerce ceva împreună.</p>
+      </article>
+    </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.leafpin{background:var(--surface);overflow:hidden}
+.leafgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;min-height:100svh}
+.leafgrid svg{width:100%;max-height:70svh}
+.step{margin-bottom:32px}
+.steps.pinning{position:relative;min-height:280px}
+.steps.pinning .step{position:absolute;inset:0;opacity:0;margin:0}
+.steps.pinning .step:first-child{opacity:1}
+.step h2{margin:10px 0 16px}
+@media(max-width:760px){.leafgrid{grid-template-columns:1fr;min-height:0;padding-block:24px}}
+</style>
+<section class="leafpin" id="frunze" aria-label="Ziua și noaptea arborelui de mătase">
+  <div class="band" style="padding-block:0">
+    <div class="wrap leafgrid">
+      <svg id="frond" class="canopy" data-state="day" viewBox="0 0 200 200" role="img" aria-label="Disco ball sub arborele de mătase: frunzele se deschid ziua și se închid seara"></svg>
+      <div class="steps">
+        <div class="step"><p class="mono">01 · FRUNZE</p><h2>Ziua, frunzele se deschid.</h2><p>Arborele de mătase are frunze fine, compuse din zeci de foliole mici. Dimineața se întind spre lumină, ca o grădină care se trezește odată cu tine.</p></div>
+        <div class="step"><p class="mono">02 · RITM</p><h2>După-amiaza e pentru ritm.</h2><p>Daytime disco sub copaci, ateliere, bucătărie comună. Energia locului se adună când soarele e încă sus.</p></div>
+        <div class="step"><p class="mono">03 · LUMINĂ</p><h2>Floarea de mătase luminează vara.</h2><p>Filamente albe la bază și roz la vârf, ca un pompon. Ea ne-a dat numele și simbolul.</p></div>
+        <div class="step"><p class="mono">04 · ODIHNĂ</p><h2>Seara, frunzele se pliază.</h2><p>Albizia își strânge foliolele noaptea. Facem la fel: dansul de zi și odihna de noapte au program și reguli clare.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.spaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.space{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.arch{width:100%;aspect-ratio:3/4;border:2px solid var(--ink);border-radius:999px 999px 14px 14px;display:grid;place-items:center;background:var(--surface)}
+.arch svg{width:62%;height:auto;color:var(--ink)}
+.space h3{margin-top:6px}
+.space p{font-size:15.5px;color:var(--muted)}
+@media(max-width:980px){.spaces{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.spaces{grid-template-columns:1fr}.arch{aspect-ratio:4/3}}
+</style>
+<section class="band" id="spatii">
+  <div class="wrap">
+    <p class="mono">SPAȚII</p>
+    <h2 style="margin-bottom:32px">Ce găsești în grădină</h2>
+    <div class="spaces" id="spacelist"></div>
+  </div>
+</section>
+
+<style>
+.patpin{background:var(--ink);color:var(--bg)}
+.patgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;min-height:100svh}
+.patfig{position:relative;aspect-ratio:1/1;width:100%;max-height:80svh;margin:0 auto}
+.patfig canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.patpin .step p{color:color-mix(in srgb,var(--bg) 80%,transparent)}
+.patpin .mono{color:var(--lime)}
+@media(max-width:760px){.patgrid{grid-template-columns:1fr;min-height:0;padding-block:24px}.patfig{max-width:420px}}
+</style>
+<section class="patpin" id="tipare" aria-label="Tipare generative">
+  <div class="band" style="padding-block:0">
+    <div class="wrap patgrid">
+      <div class="patfig"><canvas id="pattern" aria-label="Tipar generativ animat"></canvas></div>
+      <div class="steps" id="patsteps">
+        <div class="step"><p class="mono">TURING · REACȚIE-DIFUZIE</p><h2>Natura își desenează singură petele.</h2><p>Două substanțe care se răspândesc și se opresc una pe alta fac dungi, labirinturi și pete, ca pe blana unui animal sau pe o frunză.</p></div>
+        <div class="step"><p class="mono">CYMATICS · SUNET</p><h2>Sunetul are formă.</h2><p>O placă care vibrează adună nisipul în figuri ca niște flori. Fiecare notă din music studio ar avea modelul ei.</p></div>
+        <div class="step"><p class="mono">AUTOMATE CELULARE · REGULI</p><h2>Reguli simple, comunități vii.</h2><p>Fiecare celulă se uită doar la vecinii ei. Din reguli mici apare ceva mare, ca într-o grădină comună.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,80px)}
+.sched{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.sched li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.sched time{font:800 26px Archivo,sans-serif;white-space:nowrap}
+.sched b{display:block;font-size:18px}
+.sched span{color:var(--muted)}
+@media(max-width:760px){.day{grid-template-columns:1fr}.sched li{grid-template-columns:5.5em minmax(0,1fr)}.sched time{font-size:20px}}
+</style>
+<section class="band" id="ritm">
+  <div class="wrap day">
+    <div>
+      <p class="mono">RITMUL ZILEI</p>
+      <h2>Dans de zi, liniște de noapte.</h2>
+      <p style="margin-top:18px">Un loc cu personalitate are nevoie de un program clar, ca toată lumea să se bucure de ce a venit: unii de ritm, alții de somn.</p>
+      <p class="mono" style="color:var(--muted)">Orele sunt un exemplu, de confirmat.</p>
+    </div>
+    <ol class="sched">
+      <li><time>08:00</time><div><b>Grădina se trezește</b><span>Cafea, lumină, seră deschisă.</span></div></li>
+      <li><time>13:00</time><div><b>Bucătăria comună</b><span>Gătit împreună, mese lungi.</span></div></li>
+      <li><time>15:00</time><div><b>Workshop & lab</b><span>Ateliere, senzori, experimente mici.</span></div></li>
+      <li><time>18:00</time><div><b>Daytime disco</b><span>Muzică sub arborii de mătase, până la apus.</span></div></li>
+      <li><time>22:00</time><div><b>Frunzele se pliază</b><span>Liniște în grădină. Somn bun.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.bookform{background:var(--surface);border-radius:28px;padding:clamp(22px,3vw,36px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bookform label{display:flex;flex-direction:column;gap:6px;font-weight:500}
+.bookform input,.bookform select{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px "DM Sans";padding:0 14px}
+.bookform .full{grid-column:1/-1}
+.result{grid-column:1/-1;border-radius:16px;padding:16px;background:var(--bg);display:none}
+.result.on{display:block}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+details pre{background:var(--ink);color:var(--bg);padding:16px;border-radius:12px;font:13px/1.5 "DM Mono",monospace;overflow-x:auto}
+@media(max-width:760px){.book{grid-template-columns:1fr}.bookform{grid-template-columns:1fr}}
+</style>
+<section class="band" id="rezerva" style="background:color-mix(in srgb,var(--lime) 35%,var(--bg))">
+  <div class="wrap book">
+    <div>
+      <p class="mono">REZERVĂ</p>
+      <h2>Stai printre arborii de mătase.</h2>
+      <p style="margin-top:18px">30 de camere, grădină, bucătărie comună și acces la ateliere. Alege datele și îți arătăm ce e liber.</p>
+      <p class="mono" style="color:var(--muted)">Motorul de rezervări se conectează la 5stardesk. Până atunci, formularul e doar demonstrativ.</p>
+      <details>
+        <summary>Notă tehnică: conectarea la 5stardesk</summary>
+        <p style="margin-top:10px">Formularul trimite căutarea către <code>BookingProvider.search()</code>. Cheia API 5stardesk nu se pune niciodată în pagină: cererea trece printr-un mic server propriu (proxy) care adaugă cheia și răspunde cu camerele libere.</p>
+<pre>BookingProvider.endpoint = "/api/availability"; // proxy-ul tău
+// răspuns așteptat: [{ id, nume, pret, disponibile }]</pre>
+      </details>
+    </div>
+    <form class="bookform" id="bookform" novalidate>
+      <label>Check-in<input type="date" id="cin" required></label>
+      <label>Check-out<input type="date" id="cout" required></label>
+      <label>Adulți<select id="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+      <label>Copii<select id="kids"><option selected>0</option><option>1</option><option>2</option><option>3</option></select></label>
+      <label class="full">Tip cameră<select id="room"><option value="">Orice cameră</option><option disabled>Tipurile se încarcă din 5stardesk</option></select></label>
+      <button class="btn full" type="submit" style="justify-content:center">Verifică disponibilitatea</button>
+      <div class="result" id="result" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<style>
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+.kw{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.kw span{border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:500}
+.kw span:nth-child(3n){background:var(--lime)}.kw span:nth-child(4n){background:var(--pink)}
+@media(max-width:760px){.who{grid-template-columns:1fr}}
+</style>
+<section class="band">
+  <div class="wrap who">
+    <div>
+      <p class="mono">PENTRU CINE</p>
+      <h2>Oameni curioși care caută confort cu personalitate.</h2>
+    </div>
+    <div>
+      <p style="font-size:19px">Călători, prieteni, artiști, makers și oameni care vor să încerce ceva împreună. Natură observată, nu promisiuni mari: senzori în seră, ritm în grădină, lumină bună și o comunitate mică.</p>
+      <div class="kw"><span>silk tree</span><span>frunze</span><span>floare de mătase</span><span>daytime disco</span><span>disco ball</span><span>solar-punk</span><span>senzori</span><span>seră</span><span>music studio</span><span>lab</span><span>workshop</span><span>natură</span><span>lumină</span><span>ritm</span><span>comunitate</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--ink);color:var(--bg)}
+.foot{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+.foot .brand{color:var(--bg);font-size:44px}
+.foot p{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+@media(max-width:760px){.foot{grid-template-columns:1fr}}
+</style>
+<footer class="band">
+  <div class="wrap foot">
+    <div><a class="brand" href="#top"><svg class="mark" viewBox="-4 -2 108 56" aria-hidden="true"><use href="#fan"></use></svg>albizia</a><p style="margin-top:14px">Guesthouse · grădină · lab · studio. Vama Veche, România.</p></div>
+    <div><p class="mono" style="color:var(--lime)">CONTACT</p><p>Email și telefon: de completat</p><p>Adresa: Vama Veche, Constanța</p></div>
+    <div><p class="mono" style="color:var(--lime)">REPEDE</p><p><a href="#rezerva" style="color:inherit">Rezervă</a><br><a href="#spatii" style="color:inherit">Spații</a><br><a href="#ritm" style="color:inherit">Ritmul zilei</a></p></div>
+  </div>
+</footer>
+
+<style>
+.studio-btn{position:fixed;right:16px;bottom:16px;z-index:40;box-shadow:0 6px 24px #0003}
+.studio{position:fixed;right:16px;bottom:76px;z-index:40;width:min(340px,calc(100vw - 32px));max-height:72svh;overflow:auto;background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:20px;padding:18px;display:none;box-shadow:0 12px 40px #0004}
+.studio.on{display:block}
+.studio .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.studio .tabs button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:500 14px "DM Sans";cursor:pointer}
+.studio .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.studio .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.studio input[type=color]{width:48px;height:36px;border:2px solid var(--line);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.studio .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.studio .acts .btn{min-height:40px;font-size:14px;padding:0 14px}
+</style>
+<button class="btn studio-btn" id="studioBtn" aria-expanded="false" aria-controls="studio">Teme</button>
+<div class="studio" id="studio" role="dialog" aria-label="Studio de teme">
+  <b>Studio de teme</b>
+  <div class="tabs" id="themeTabs"></div>
+  <div id="tokenRows"></div>
+  <div class="acts"><button class="btn ghost" id="resetTheme" type="button">Resetează tema</button><button class="btn" id="copyCss" type="button">Copiază CSS</button></div>
+  <p class="mono" id="copyMsg" style="margin-top:10px;color:var(--muted)"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hex2rgb = h => { h = h.replace('#',''); if (h.length===3) h=[...h].map(c=>c+c).join(''); const n=parseInt(h,16); return [n>>16&255,n>>8&255,n&255]; };
+
+/* ---------- themes ---------- */
+const TOKENS = [['bg','Fundal'],['surface','Suprafețe'],['ink','Text & linii'],['muted','Text secundar'],['lime','Frunza lime'],['pink','Floarea roz'],['accent','Accent'],['hero','Fundal logo (sus)'],['heroInk','Text logo'],['fan','Floarea (fan)'],['tip','Punctele florii'],['sun','Soarele']];
+const BASE = {
+  'Zi':     {bg:'#F4F3EE',surface:'#E8E6DC',ink:'#22332E',muted:'#55645C',lime:'#D6EB6A',pink:'#E9A6C9',accent:'#E8743F',hero:'#B3DB71',heroInk:'#FFFFFF',fan:'#FF80FF',tip:'#FFFFFF',sun:'#FFF389'},
+  'Seră':   {bg:'#EEE6F5',surface:'#DCCFEA',ink:'#22332E',muted:'#5A5866',lime:'#D6EB6A',pink:'#E07AA8',accent:'#2A8C86',hero:'#DCCFEA',heroInk:'#22332E',fan:'#E07AA8',tip:'#FFFFFF',sun:'#D6EB6A'},
+  'Disco':  {bg:'#FFF4E3',surface:'#FFE0B5',ink:'#0E4B4F',muted:'#3D6A6C',lime:'#F2C230',pink:'#F05A7E',accent:'#F07A2A',hero:'#0E4B4F',heroInk:'#FFF4E3',fan:'#F05A7E',tip:'#FFE066',sun:'#F07A2A'},
+  'Noapte': {bg:'#132320',surface:'#1E3430',ink:'#F2EFE6',muted:'#A9B8B1',lime:'#CFE36A',pink:'#F2A3C7',accent:'#E8A93B',hero:'#132320',heroInk:'#F2EFE6',fan:'#F2A3C7',tip:'#CFE36A',sun:'#E8A93B'}
+};
+let store = {};
+try { store = JSON.parse(localStorage.getItem('albizia-themes-v2') || '{}'); } catch(e) {}
+const themes = {}; for (const k in BASE) themes[k] = Object.assign({}, BASE[k], (store.themes||{})[k]||{});
+const rootTheme = document.documentElement.dataset.theme;
+let current = store.current || (rootTheme === 'dark' ? 'Noapte' : 'Zi');
+const save = () => { try { localStorage.setItem('albizia-themes-v2', JSON.stringify({current, themes})); } catch(e) {} };
+function applyTheme(){
+  const t = themes[current], r = document.documentElement.style;
+  for (const [k] of TOKENS) r.setProperty('--'+k, t[k]);
+  r.setProperty('--line', t.ink + '22');
+  document.documentElement.style.colorScheme = current === 'Noapte' ? 'dark' : 'light';
+  renderStudio(); save(); window.dispatchEvent(new Event('themechange'));
+}
+const tabs = document.getElementById('themeTabs'), rows = document.getElementById('tokenRows');
+function renderStudio(){
+  tabs.innerHTML = Object.keys(themes).map(k => `<button type="button" aria-pressed="${k===current}" data-t="${k}">${k}</button>`).join('');
+  rows.innerHTML = TOKENS.map(([k,l]) => `<label class="row"><span>${l}</span><input type="color" data-k="${k}" value="${themes[current][k]}"></label>`).join('');
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; current = b.dataset.t; applyTheme(); });
+rows.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; themes[current][k] = e.target.value; document.documentElement.style.setProperty('--'+k, e.target.value); if (k==='ink') document.documentElement.style.setProperty('--line', e.target.value+'22'); save(); window.dispatchEvent(new Event('themechange')); });
+document.getElementById('resetTheme').onclick = () => { themes[current] = Object.assign({}, BASE[current]); applyTheme(); };
+document.getElementById('copyCss').onclick = async () => {
+  const t = themes[current], txt = `/* albizia · ${current} */\n:root{\n` + TOKENS.map(([k]) => `  --${k}: ${t[k]};`).join('\n') + '\n}';
+  const msg = document.getElementById('copyMsg');
+  try { await navigator.clipboard.writeText(txt); msg.textContent = 'CSS copiat.'; } catch(e) { msg.textContent = txt; }
+};
+const sBtn = document.getElementById('studioBtn'), studio = document.getElementById('studio');
+sBtn.onclick = () => { const on = studio.classList.toggle('on'); sBtn.setAttribute('aria-expanded', on); };
+applyTheme();
+
+/* ---------- spaces ---------- */
+const ICON = {
+  rooms:'<path d="M10 70V40l30-22 30 22v30Z M24 70V50h12v20M46 50h12v10H46" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="12" r="4" fill="currentColor"/>',
+  kitchen:'<path d="M14 40h52M18 40l4 26h36l4-26M30 32c0-8 6-8 6-16M42 32c0-8 6-8 6-16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  greenhouse:'<path d="M12 70V36L40 14l28 22v34Z M40 14v56M12 52h56" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M40 62c-10-6-12-16-6-22 6 4 8 12 6 22Zm0 0c10-6 12-16 6-22-6 4-8 12-6 22Z" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="2"/><path d="M58 24l6-6M62 30h8M52 20v-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+  studio:'<path d="M22 58V20l36-6v38" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="58" r="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="52" cy="52" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 72h64" stroke="currentColor" stroke-width="2" stroke-dasharray="3 5"/>',
+  lab:'<path d="M32 12v20L16 64a5 5 0 0 0 4 7h40a5 5 0 0 0 4-7L48 32V12M28 12h24M22 52h36" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="36" cy="60" r="3" fill="currentColor"/><circle cx="46" cy="56" r="2" fill="currentColor"/>',
+  disco:'<circle cx="40" cy="44" r="20" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 44h40M24 34h32M24 54h32M40 24v40M32 25c-5 12-5 26 0 38M48 25c5 12 5 26 0 38M40 24V10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18l4 4M70 18l-4 4M8 44h4M68 44h4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+  workshop:'<path d="M14 62l22-22M30 34l8-8 10 10-8 8ZM46 26l8-8 10 10-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M48 50h18v14H48Z" fill="none" stroke="currentColor" stroke-width="3"/>',
+  garden:'<path d="M40 70V40" stroke="currentColor" stroke-width="3"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+Array.from({length:13},(_,i)=>{const a=(-160+i*(140/12))*Math.PI/180;return `<path d="M40 40Q${(40+12*Math.cos(a+.2)).toFixed(1)} ${(40+12*Math.sin(a+.2)).toFixed(1)} ${(40+26*Math.cos(a)).toFixed(1)} ${(40+26*Math.sin(a)).toFixed(1)}"/>`}).join('')+'</g><path d="M40 58c-8 0-14-4-16-10M40 52c8 0 12-4 14-8" fill="none" stroke="currentColor" stroke-width="2.5"/>'
+};
+const SPACES = [
+  ['rooms','30 de camere','Odihnă printre arborii de mătase, cu liniște noaptea.'],
+  ['kitchen','Bucătărie comună','Gătit împreună, mese lungi, rețete schimbate.'],
+  ['greenhouse','Seră & senzori','Plante, lumină și date: grădina pe care o observăm.'],
+  ['studio','Music studio','Un loc pentru repetiții, înregistrări și sesiuni.'],
+  ['lab','Lab','Experimente mici, electronice și curiozități.'],
+  ['workshop','Ateliere','Workshops și retreats, făcute cu mâinile.'],
+  ['disco','Daytime disco','Dans sub copaci, cât e lumină.'],
+  ['garden','Grădina','Arborii de mătase, florile lor și umbra lor.']
+];
+document.getElementById('spacelist').innerHTML = SPACES.map(([i,t,d]) => `<article class="space reveal"><div class="arch"><svg viewBox="0 0 80 80" aria-hidden="true">${ICON[i]}</svg></div><h3>${t}</h3><p>${d}</p></article>`).join('');
+
+/* ---------- wish flower ---------- */
+const wc = document.getElementById('wish'), wx = wc.getContext('2d');
+let W=0, H=0, DPR=1, fil=[], flying=[], tW=0, wind=0;
+function sizeWish(){ DPR=Math.min(devicePixelRatio||1,2); const r=wc.getBoundingClientRect(); W=wc.width=Math.round(r.width*DPR); H=wc.height=Math.round(r.height*DPR); if(!fil.length) seed(); }
+function seed(){
+  fil=[]; const N=90;
+  for(let i=0;i<N;i++){ const a=-Math.PI*(0.06+0.88*i/(N-1))+(Math.random()-.5)*0.05; fil.push({a, len:.5+Math.random()*.42, bend:(Math.random()-.5)*.5, ph:Math.random()*6.28, grow:1, gone:false}); }
+}
+function base(){ return [W*.5, H*.72]; }
+function strokeFil(x0,y0,x1,y1,cx,cy,alpha){
+  const g=wx.createLinearGradient(x0,y0,x1,y1); const pk=hex2rgb(themes[current].fan);
+  g.addColorStop(0,`rgba(255,255,255,${alpha})`); g.addColorStop(.45,`rgba(255,240,246,${alpha})`); g.addColorStop(1,`rgba(${pk},${alpha})`);
+  wx.strokeStyle=g; wx.beginPath(); wx.moveTo(x0,y0); wx.quadraticCurveTo(cx,cy,x1,y1); wx.stroke();
+}
+function drawWish(t){
+  wx.clearRect(0,0,W,H); const [bx,by]=base(), R=Math.min(W,H)*.44; wx.lineCap='round'; wx.lineWidth=1.7*DPR;
+  wind*=0.96;
+  for(const f of fil){
+    if(f.gone) continue; f.grow=Math.min(1,f.grow+0.006);
+    const sway=Math.sin(t*0.0012+f.ph)*0.03+wind*0.25, a=f.a+sway, L=R*f.len*f.grow;
+    const x1=bx+Math.cos(a)*L, y1=by+Math.sin(a)*L, cx=bx+Math.cos(a+f.bend*.4)*L*.55, cy=by+Math.sin(a+f.bend*.4)*L*.55;
+    strokeFil(bx,by,x1,y1,cx,cy,1);
+  }
+  for(let i=flying.length-1;i>=0;i--){
+    const p=flying[i]; p.vx+=0.035*DPR+Math.sin(p.y*0.01/DPR+t*0.002)*0.06*DPR; p.vy+=-0.012*DPR+Math.cos(p.x*0.012/DPR+t*0.0016)*0.05*DPR; p.vx*=0.985; p.vy*=0.985;
+    p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life-=0.006;
+    if(p.life<=0||p.x>W+40||p.y<-40){ flying.splice(i,1); continue; }
+    const L=p.L, x1=p.x+Math.cos(p.r)*L, y1=p.y+Math.sin(p.r)*L, cx=p.x+Math.cos(p.r+0.5)*L*.5, cy=p.y+Math.sin(p.r+0.5)*L*.5;
+    strokeFil(p.x,p.y,x1,y1,cx,cy,Math.min(1,p.life*1.4));
+  }
+  // calyx
+  wx.fillStyle=themes[current].sun; wx.beginPath(); wx.ellipse(bx,by+4*DPR,9*DPR,6*DPR,0,0,Math.PI*2); wx.fill();
+  wx.strokeStyle=themes[current].ink; wx.lineWidth=2.2*DPR; wx.beginPath(); wx.moveTo(bx,by+8*DPR); wx.quadraticCurveTo(bx-6*DPR,by+H*.12,bx+4*DPR,H); wx.stroke();
+}
+function blow(share=0.55, fromX){
+  const [bx,by]=base(), R=Math.min(W,H)*.44; wind=1;
+  for(const f of fil){
+    if(f.gone||Math.random()>share) continue;
+    const L=R*f.len*f.grow, a=f.a, mx=bx+Math.cos(a)*L*.5, my=by+Math.sin(a)*L*.5;
+    flying.push({x:mx,y:my,vx:(1.5+Math.random()*4)*DPR,vy:(-1-Math.random()*3)*DPR,r:a,vr:(Math.random()-.5)*0.05,L:L*.5,life:1});
+    f.gone=true; setTimeout(()=>{f.gone=false;f.grow=0;},3500+Math.random()*3000);
+  }
+}
+wc.addEventListener('click',()=>blow(0.5));
+let wishOn=false; new IntersectionObserver(es=>{wishOn=es[0].isIntersecting;},{threshold:0}).observe(wc);
+function loopWish(t){ if(wishOn) drawWish(t); requestAnimationFrame(loopWish); }
+new ResizeObserver(sizeWish).observe(wc); sizeWish();
+if(RM){ drawWish(0); } else requestAnimationFrame(loopWish);
+
+document.getElementById('wishform').addEventListener('submit',e=>{
+  e.preventDefault(); blow(0.8); const v=document.getElementById('wishtext').value.trim(); if(!v||RM||!window.gsap) return;
+  const r=wc.getBoundingClientRect(), s=document.createElement('span'); s.className='wish-word'; s.textContent=v; document.body.appendChild(s);
+  gsap.fromTo(s,{left:r.left+r.width*.45,top:r.top+r.height*.5,opacity:1,rotate:0},{left:innerWidth*.92,top:-40,rotate:18,opacity:0,duration:4,ease:'power1.in',onComplete:()=>s.remove()});
+  document.getElementById('wishtext').value='';
+});
+
+/* ---------- disco canopy: leaves open by day, closed at night ---------- */
+const lerp=(a,b,t)=>a+(b-a)*t, mix=(c1,c2,t)=>{const a=hex2rgb(c1),b=hex2rgb(c2);return `rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')})`;};
+const TIPS=[[6.1,32.5],[9.6,26.9],[14.9,22.9],[16.8,16.5],[23.5,14.5],[28.1,10.1],[34.1,7.4],[40.4,7.5],[45.7,7.1],[50.6,4],[56.2,2.9],[61.4,8.2],[68.4,8.1],[74.6,9.8],[77.3,16],[83.4,17.4],[85.7,22.9],[88.7,28.1],[92.9,33.3]];
+let cid=0;
+function buildCanopy(svg){
+  const u='cb'+(cid++);
+  svg.innerHTML=`<g class="spark" fill="#F4E27A"><path d="M40 34l1.6 4.4L46 40l-4.4 1.6L40 46l-1.6-4.4L34 40l4.4-1.6Z"/><path d="M160 52l1.6 4.4L166 58l-4.4 1.6L160 64l-1.6-4.4L154 58l4.4-1.6Z"/><path d="M150 18l1.6 4.4L156 24l-4.4 1.6L150 30l-1.6-4.4L144 24l4.4-1.6Z"/></g>
+  <g class="thr"><g transform="translate(100 84) scale(1.35) translate(-50 -50)"><use href="#thr" fill="#E89BC6" fill-rule="evenodd"/>${TIPS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.1" fill="#D9579A"/>`).join('')}</g></g>
+  <g class="lv" data-side="-1"><path class="blade" stroke="#22332E" stroke-width="4.5" stroke-linejoin="round"/><path class="veins" stroke="#22332E" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>
+  <g class="lv" data-side="1"><path class="blade" stroke="#22332E" stroke-width="4.5" stroke-linejoin="round"/><path class="veins" stroke="#22332E" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>
+  <defs><clipPath id="${u}"><circle cx="100" cy="130" r="48"/></clipPath></defs>
+  <circle class="ball" cx="100" cy="130" r="48"/>
+  <g class="grid" clip-path="url(#${u})" fill="none" stroke-width="3"><path d="M52 93.5H148M52 111.8H148M52 130H148M52 148.2H148M52 166.5H148M100 82V178"/><ellipse cx="100" cy="130" rx="16.8" ry="48"/><ellipse cx="100" cy="130" rx="34.6" ry="48"/></g>
+  <circle class="rim" cx="100" cy="130" r="48" fill="none" stroke-width="5"/>
+  <path class="shine" d="M156 152l14-6M158 166l14 4" stroke="#22332E" stroke-width="4" stroke-linecap="round"/>`;
+  svg._t=-1; setCanopy(svg, svg.dataset.state==='night'?1:0);
+}
+function setCanopy(svg,t){
+  t=Math.max(0,Math.min(1,t)); if(svg._t===t) return; svg._t=t;
+  svg.querySelectorAll('.lv').forEach(g=>{
+    const k=+g.dataset.side, X=x=>100+k*(100-x);
+    const bx=X(lerp(100,98,t)), by=84, c1x=X(lerp(75.4,78.3,t)), c1y=lerp(42.9,55.7,t), tx=X(lerp(30,86,t)), ty=lerp(58,22,t), c2x=X(lerp(59.3,99.6,t)), c2y=lerp(86.5,51.5,t);
+    const b=g.querySelector('.blade'); b.setAttribute('d',`M${bx} ${by}Q${c1x} ${c1y} ${tx} ${ty}Q${c2x} ${c2y} ${bx} ${by}Z`);
+    b.setAttribute('fill', mix('#CDE35C', k<0?'#7FA06A':'#9DBB72', t));
+    const mx=lerp(bx,tx,.92), my=lerp(by,ty,.92); let v=`M${bx} ${by}L${mx} ${my}`;
+    for(const f of [.33,.55,.77]){ const px=lerp(bx,tx,f), py=lerp(by,ty,f), dx=tx-bx, dy=ty-by, L=Math.hypot(dx,dy), nx=-dy/L, ny=dx/L, s=(k<0?1:-1)*(dx<0?1:-1);
+      v+=`M${px} ${py}l${(nx*s*-lerp(11,5,t)).toFixed(1)} ${(ny*s*-lerp(11,5,t)).toFixed(1)}`; }
+    g.querySelector('.veins').setAttribute('d',v);
+  });
+  const ink=mix('#22332E','#14211E',t);
+  svg.querySelector('.ball').setAttribute('fill',mix('#C9D3CC','#3C5D5A',t));
+  svg.querySelector('.grid').setAttribute('stroke',ink); svg.querySelector('.rim').setAttribute('stroke',ink);
+  svg.querySelector('.thr').setAttribute('opacity',Math.max(0,1-t*1.8));
+  svg.querySelector('.thr').setAttribute('transform',`translate(100 84) scale(${lerp(1,.35,Math.min(1,t*1.6))}) translate(-100 -84)`);
+  svg.querySelector('.spark').setAttribute('opacity',Math.max(0,t*1.6-.6));
+  svg.querySelector('.shine').setAttribute('opacity',1-t);
+}
+const canopies=[...document.querySelectorAll('svg.canopy')]; canopies.forEach(buildCanopy);
+function animateCanopy(svg,from,to,dur=1600){ if(RM){setCanopy(svg,to);return;} const t0=performance.now(); const step=n=>{const p=Math.min(1,(n-t0)/dur), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2; setCanopy(svg,lerp(from,to,e)); if(p<1) requestAnimationFrame(step);}; requestAnimationFrame(step); }
+// cards: silk works opens into day; silk stay opens, then folds shut for the night
+const cardIO=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const svg=e.target; cardIO.unobserve(svg);
+  if(svg.dataset.state==='night'){ setCanopy(svg,0); setTimeout(()=>animateCanopy(svg,0,1,1800),900); } else { setCanopy(svg,1); animateCanopy(svg,1,0,1600); } }),{threshold:.5});
+canopies.filter(c=>c.id!=='frond'&&c.id!=='bigcanopy').forEach(c=>{ cardIO.observe(c); c.addEventListener('click',()=>animateCanopy(c,c._t,c._t>.5?0:1,1200)); c.style.cursor='pointer'; });
+const frond=document.getElementById('frond');
+const big=document.getElementById('bigcanopy'), wl=document.getElementById('worldlist'), cl=document.getElementById('canlabel');
+function syncBig(){
+  const r=wl.getBoundingClientRect(), vh=innerHeight;
+  const p=Math.max(0,Math.min(1,(vh*.55-r.top-vh*.25)/(r.height-vh*.9)));
+  const t=1-p; setCanopy(big,t);
+  const txt=t>.5?'SILK STAY · SOFT NIGHTS':'SILK WORKS · DAYTIME DISCO'; if(cl.textContent!==txt) cl.textContent=txt;
+}
+let bigQ=false; addEventListener('scroll',()=>{ if(!bigQ){bigQ=true;requestAnimationFrame(()=>{bigQ=false;syncBig();});} },{passive:true});
+addEventListener('resize',syncBig); syncBig();
+
+/* ---------- generative patterns ---------- */
+const pc=document.getElementById('pattern'), px=pc.getContext('2d'); const N=128; pc.width=pc.height=N;
+const img=px.createImageData(N,N); let mode=0;
+let A=new Float32Array(N*N).fill(1), B=new Float32Array(N*N), A2=new Float32Array(N*N), B2=new Float32Array(N*N);
+for(let k=0;k<40;k++){ const cx=Math.random()*N|0, cy=Math.random()*N|0; for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const i=((cy+y+N)%N)*N+((cx+x+N)%N);B[i]=1;} }
+function gs(){ const Da=1,Db=.5,f=.029,k=.057;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){ const i=y*N+x, l=y*N+(x+N-1)%N, r=y*N+(x+1)%N, u=((y+N-1)%N)*N+x, d=((y+1)%N)*N+x;
+    const la=A[l]+A[r]+A[u]+A[d]-4*A[i], lb=B[l]+B[r]+B[u]+B[d]-4*B[i], abb=A[i]*B[i]*B[i];
+    A2[i]=A[i]+(Da*la*.2-abb+f*(1-A[i])); B2[i]=B[i]+(Db*lb*.2+abb-(k+f)*B[i]); }
+  [A,A2]=[A2,A]; [B,B2]=[B2,B]; }
+let ca=new Uint8Array(N*N), rule=30, caRow=0; ca[N*(N-1)+N/2]=1;
+function caStep(){ ca.copyWithin(0,N); const prev=N*(N-2), cur=N*(N-1);
+  for(let x=0;x<N;x++){ const l=ca[prev+(x+N-1)%N], c=ca[prev+x], r=ca[prev+(x+1)%N]; ca[cur+x]=(rule>>(l<<2|c<<1|r))&1; }
+  if(++caRow%220===0){ rule=[30,90,110,150][(caRow/220)%4|0]; if(rule!==110){ca.fill(0,cur,cur+N);ca[cur+N/2]=1;} } }
+function drawPattern(t){
+  const T=themes[current], c1=hex2rgb(T.pink), c0=hex2rgb(T.ink), c2=hex2rgb(T.lime), d=img.data;
+  if(mode===0){ for(let s=0;s<6;s++) gs(); }
+  if(mode===2) caStep();
+  const n=3+Math.sin(t*0.00025)*1.5, m=5+Math.cos(t*0.0002)*2;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){ const i=y*N+x, o=i*4, nx=x/N, ny=y/N, inC=(nx-.5)**2+(ny-.5)**2<.248; let col=c0;
+    if(inC){ if(mode===0) col=B[i]>.22?c1:c0;
+      else if(mode===1){ const v=Math.cos(n*Math.PI*nx)*Math.cos(m*Math.PI*ny)-Math.cos(m*Math.PI*nx)*Math.cos(n*Math.PI*ny); col=Math.abs(v)>.16?c1:c0; }
+      else col=ca[i]?c1:c0; }
+    d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=inC?255:0; }
+  px.putImageData(img,0,0);
+}
+pc.style.imageRendering='pixelated';
+let patOn=false; new IntersectionObserver(es=>{patOn=es[0].isIntersecting;}).observe(pc);
+function loopPat(t){ if(patOn) drawPattern(t); requestAnimationFrame(loopPat); }
+if(RM){ for(let s=0;s<1500;s++) gs(); drawPattern(0); } else requestAnimationFrame(loopPat);
+window.addEventListener('themechange',()=>{ if(RM) drawPattern(0); });
+
+/* ---------- booking (5stardesk-ready) ---------- */
+const BookingProvider = {
+  endpoint: null, // ex. "/api/availability" — proxy propriu către 5stardesk; cheia API stă doar pe server
+  async search(q){
+    if(!this.endpoint) return { demo:true };
+    const r = await fetch(this.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});
+    if(!r.ok) throw new Error('Serverul de rezervări nu a răspuns.');
+    return { rooms: await r.json() };
+  }
+};
+window.BookingProvider = BookingProvider;
+const today=new Date(), iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const cin=document.getElementById('cin'), cout=document.getElementById('cout'), res=document.getElementById('result');
+cin.min=iso(today); cin.addEventListener('change',()=>{ const d=new Date(cin.value+'T12:00'); d.setDate(d.getDate()+1); cout.min=iso(d); if(!cout.value||cout.value<=cin.value) cout.value=iso(d); });
+document.getElementById('bookform').addEventListener('submit',async e=>{
+  e.preventDefault(); res.classList.add('on');
+  if(!cin.value||!cout.value||cout.value<=cin.value){ res.textContent='Alege o dată de check-in și una de check-out după ea.'; return; }
+  const nights=Math.round((new Date(cout.value+'T12:00')-new Date(cin.value+'T12:00'))/864e5);
+  const q={checkIn:cin.value,checkOut:cout.value,adults:+document.getElementById('adults').value,children:+document.getElementById('kids').value,roomType:document.getElementById('room').value||null};
+  res.textContent='Caut camere libere…';
+  try{ const out=await BookingProvider.search(q);
+    if(out.demo){ res.textContent=`${nights} ${nights===1?'noapte':'nopți'}, ${q.adults} adulți${q.children?`, ${q.children} copii`:''}. Disponibilitatea reală va veni din 5stardesk după conectare.`; return; }
+    res.innerHTML=''; for(const r of out.rooms){ const p=document.createElement('p'); p.textContent=`${r.nume} · ${r.pret} · ${r.disponibile} libere`; res.appendChild(p); }
+  }catch(err){ res.textContent=err.message; }
+});
+
+/* ---------- scrollytelling ---------- */
+if(window.gsap && window.ScrollTrigger && !RM){
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.utils.toArray('.reveal').forEach(el=>gsap.from(el,{y:40,opacity:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
+  gsap.to('#top h1',{yPercent:-12,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:true}});
+  ScrollTrigger.create({trigger:'#top',start:'60% top',once:true,onEnter:()=>blow(0.6)});
+  const mm=gsap.matchMedia();
+  mm.add('(min-width:761px)',()=>{
+    const pinBoxes=document.querySelectorAll('#frunze .steps,#patsteps'); pinBoxes.forEach(b=>b.classList.add('pinning'));
+    const steps=gsap.utils.toArray('#frunze .step');
+    const tl=gsap.timeline({scrollTrigger:{trigger:'#frunze',start:'top top',end:'+=2400',pin:true,scrub:.6}});
+    steps.forEach((s,i)=>{ if(i){ tl.to(steps[i-1],{opacity:0,y:-20,duration:.4},i); tl.fromTo(s,{opacity:0,y:20},{opacity:1,y:0,duration:.4},i); } });
+    const cs={t:.85}; setCanopy(frond,.85);
+    tl.to(cs,{t:0,duration:1.6,ease:'power1.out',onUpdate:()=>setCanopy(frond,cs.t)},0);
+    tl.to(cs,{t:1,duration:1,ease:'power1.inOut',onUpdate:()=>setCanopy(frond,cs.t)},3);
+    tl.to('#frunze',{backgroundColor:'#132320',color:'#F2EFE6',duration:1},3);
+    const ps=gsap.utils.toArray('#patsteps .step');
+    const tp=gsap.timeline({scrollTrigger:{trigger:'#tipare',start:'top top',end:'+=1800',pin:true,scrub:.5,onUpdate:s=>{ mode=Math.min(2,Math.floor(s.progress*3)); }}});
+    ps.forEach((s,i)=>{ if(i){ tp.to(ps[i-1],{opacity:0,duration:.3},i); tp.fromTo(s,{opacity:0},{opacity:1,duration:.3},i); } });
+    tp.to({},{duration:.4});
+    tp.fromTo('.patfig',{rotate:-8},{rotate:8,duration:2.4,ease:'none'},0);
+    return ()=>pinBoxes.forEach(b=>b.classList.remove('pinning'));
+  });
+}
+}
+</script>
+</body>
+</html>
