@@ -9,8 +9,8 @@ async function request(method,query,body){
  if(!Array.isArray(rows)||rows.length!==1)throw new Error('Unexpected ledger response');
  return rows[0];
 }
-async function createTestOrder(orderId,amount,provider){
- return request('POST','',{order_id:orderId,amount_minor:amount,currency:'RON',environment:'sandbox',provider});
+async function createTestOrder(orderId,amount,provider,total,percentage){
+ return request('POST','',{order_id:orderId,amount_minor:amount,currency:'RON',environment:'sandbox',provider,booking_total_minor:total,deposit_percentage:percentage});
 }
 async function attachCheckout(orderId,checkoutId){
  return request('PATCH','?order_id=eq.'+encodeURIComponent(orderId)+'&environment=eq.sandbox&provider_checkout_id=is.null',{provider_checkout_id:checkoutId});
