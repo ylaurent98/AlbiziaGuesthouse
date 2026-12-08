@@ -1,3 +1,5 @@
+const {randomUUID}=require('node:crypto');
+const {createTestOrder,attachCheckout}=require('../backend/payments/ledger.cjs');
 const {getProvider}=require('../backend/payments/provider.cjs');
 const {availability}=require('../backend/5stardesk.cjs');
 module.exports = async (req,res) => {
@@ -13,7 +15,12 @@ module.exports = async (req,res) => {
     if(!room || !/^\d+(\.\d{1,2})?$/.test(String(room.pret_camera))) return res.status(409).json({error:'Room unavailable'});
     const amount=Math.round(Number(room.pret_camera)*100);
     if(!Number.isSafeInteger(amount)||amount<=0) return res.status(409).json({error:'Invalid price'});
-    const session = await getProvider().createCheckout({amount,description:String(room.nume_camera)});
-    return res.status(200).json({url:session.url,amount,currency:'ron'});
+    const provider=process.env.PAYMENT_PROVIDER||'stripe';
+    const adapter=getProvider();
+    const orderId=randomUUID();
+    await createTestOrder(orderId,amount,provider);
+    const session=await adapter.createCheckout({amount,description:String(room.nume_camera),orderId});
+    await attachCheckout(orderId,session.checkoutId);
+    return res.status(200).json({url:session.url,orderId,amount,currency:'ron'});
   } catch {return res.status(502).json({error:'Checkout unavailable'});}
 };
