@@ -1,0 +1,21 @@
+const Stripe=require('stripe');
+async function createCheckout({amount,description}){
+ if(!/^sk_test_/.test(process.env.STRIPE_SECRET_KEY||'')) throw new Error('Test key required');
+ const stripe=new Stripe(process.env.STRIPE_SECRET_KEY);
+ const session=await stripe.checkout.sessions.create({
+      ui_mode:'hosted_page',
+      mode:'payment',
+      billing_address_collection:'auto',
+      phone_number_collection:{enabled:false},
+      automatic_tax:{enabled:false},
+      allow_promotion_codes:false,
+      submit_type:'auto',
+      integration_identifier:'hosted_web_0001',
+      origin_context:'web',
+      success_url:'https://albizia-stay.vercel.app/?session_id={CHECKOUT_SESSION_ID}',
+      cancel_url:'https://albizia-stay.vercel.app/',
+      line_items:[{price_data:{currency:'ron',unit_amount:amount,product_data:{name:description}},quantity:1}]
+    });
+ return {url:session.url,checkoutId:session.id};
+}
+module.exports={createCheckout};
