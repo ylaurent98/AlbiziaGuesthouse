@@ -1,0 +1,18 @@
+async function request(method,query,body){
+ const {SUPABASE_URL,SUPABASE_SECRET_KEY}=process.env;
+ if(!SUPABASE_URL||!SUPABASE_SECRET_KEY)throw new Error('Database not configured');
+ const url=new URL('/rest/v1/booking_payments'+query,SUPABASE_URL);
+ if(url.protocol!=='https:')throw new Error('HTTPS required');
+ const res=await fetch(url,{method,headers:{apikey:SUPABASE_SECRET_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000),redirect:'error'});
+ if(!res.ok)throw new Error('Ledger request failed');
+ const rows=await res.json();
+ if(!Array.isArray(rows)||rows.length!==1)throw new Error('Unexpected ledger response');
+ return rows[0];
+}
+async function createTestOrder(orderId,amount,provider){
+ return request('POST','',{order_id:orderId,amount_minor:amount,currency:'RON',environment:'sandbox',provider});
+}
+async function attachCheckout(orderId,checkoutId){
+ return request('PATCH','?order_id=eq.'+encodeURIComponent(orderId)+'&environment=eq.sandbox&provider_checkout_id=is.null',{provider_checkout_id:checkoutId});
+}
+module.exports={createTestOrder,attachCheckout};
