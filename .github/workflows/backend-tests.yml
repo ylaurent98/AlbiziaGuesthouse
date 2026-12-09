@@ -14,4 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/pms-register-live.test.cjs tests/pms-reconcile.test.cjs tests/pms-review-live.test.cjs tests/live-expire.test.cjs
+      - run: npm install --ignore-scripts
+      - run: find backend api tests -type f \\( -name '*.js' -o -name '*.cjs' \\) -print0 | xargs -0 -n1 node --check
+      - run: node --test tests/*.test.cjs
