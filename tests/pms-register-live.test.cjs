@@ -8,7 +8,7 @@ const id='9929d5cb-65a5-46ea-b3b1-928e4bd4ee79';
 const lookup={checkin:'2026-12-09',checkout:'2026-12-11',adults:2,childAges:[]};
 function fixture(options={}){
  let state='pending',writes=0,paid=12000,baseline=null;
- const row={reservation_id:3135069,provider_payment_id:'pi_mock',provider_checkout_id:'cs_mock',currency:'RON',amount_minor:10000};
+ const row={registration_lookup:lookup,reservation_id:3135069,provider_payment_id:'pi_mock',provider_checkout_id:'cs_mock',currency:'RON',amount_minor:10000};
  const session={livemode:true,mode:'payment',payment_status:'paid',metadata:{order_id:id},amount_total:10000,currency:'ron',payment_intent:{id:'pi_mock',livemode:true,status:'succeeded',amount_received:10000,currency:'ron',latest_charge:{refunded:false,amount_refunded:0,disputed:false}}};
  options.changeSession?.(session);
  const booking=()=>({reservationId:'3135069',detailsMatch:true,paidMinor:paid,balanceMinor:options.balance??40000-paid,status:'Rezervare confirmata'});
