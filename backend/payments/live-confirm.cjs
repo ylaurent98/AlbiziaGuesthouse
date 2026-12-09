@@ -12,11 +12,11 @@ async function confirmLive(session){
  if(!res.ok)throw Error('Ledger unavailable');return res.json();
  }
  const rows=await request('GET',url);
- if(rows.length!==1||!rows[0].reservation_id||!rows[0].registration_lookup)throw Error('Missing trusted booking binding');
+ if(rows.length!==1||(!rows[0].reservation_id&&!['deposit','full_payment'].includes(rows[0].payment_purpose))||!rows[0].registration_lookup)throw Error('Missing trusted booking binding');
  const pending=new URL(url);pending.searchParams.set('payment_state','eq.pending');
  const updated=await request('PATCH',pending,{payment_state:'confirmed',provider_payment_id:paymentId,confirmed_at:new Date().toISOString()});
  const row=updated.length===1?updated[0]:(await request('GET',url))[0];
  if(!row||row.payment_state!=='confirmed'||row.provider_payment_id!==paymentId)throw Error('Confirmation conflict');
- return {orderId,pmsState:row.pms_state,lookup:row.registration_lookup};
+ return {orderId,pmsState:row.pms_state,lookup:row.registration_lookup,reservationId:row.reservation_id};
 }
 module.exports={confirmLive};
