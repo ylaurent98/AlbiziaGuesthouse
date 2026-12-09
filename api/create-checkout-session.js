@@ -11,6 +11,12 @@ module.exports = async (req,res) => {
   let stage='parse_request';
   try {
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
+    if(body?.action==='sandbox_initial_booking'){
+      if(live)return res.status(403).json({error:'Sandbox checkout only'});
+      stage='initial_booking';
+      const booking={...body,name:'Albizia Sandbox',email:'sandbox@example.com',phone:'0700000000'};
+      return res.status(200).json(await require('../backend/payments/initial.cjs').initial(booking,false));
+    }
     if(body?.action==='initial_booking'){stage='initial_booking';return res.status(200).json(await require('../backend/payments/initial.cjs').initial(body,live));}
     if(live)return res.status(400).json({error:'Initial booking action required'});
     if(!body || typeof body.roomId!=='string' || typeof body.rateId!=='string') return res.status(400).json({error:'Room and rate required'});

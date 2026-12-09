@@ -15,7 +15,8 @@
   "vars": {
     "PAYMENT_MODE": "test",
     "PAYMENT_PROVIDER": "stripe",
-    "ENABLE_STRIPE_SAMPLE": "false",
+    "ENABLE_STRIPE_SAMPLE": "true",
+    "PUBLIC_SITE_URL": "https://albiziaguesthouse.laurentyolanda.workers.dev",
     "ENABLE_TEST_INSTALLMENTS": "false",
     "ENABLE_LIVE_INITIAL_CHECKOUT": "false",
     "ENABLE_LIVE_INSTALLMENTS": "false",

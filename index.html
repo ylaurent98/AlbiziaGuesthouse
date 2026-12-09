@@ -256,6 +256,10 @@ p{margin:0 0 1em;max-width:62ch}
 #child-ages input{width:100%;min-width:0}
 .result{grid-column:1/-1;border-radius:16px;padding:16px;background:var(--bg);display:none}
 .result.on{display:block}
+.result .room-option{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.result .room-option:first-of-type{padding-top:0}
+.result .room-option .btn{justify-self:start}
+.result .checkout-status{margin-top:12px}
 details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
 details pre{background:var(--ink);color:var(--bg);padding:16px;border-radius:12px;font:13px/1.5 "DM Mono",monospace;overflow-x:auto}
 @media(max-width:760px){.book{grid-template-columns:1fr}.bookform{grid-template-columns:1fr}}
@@ -844,6 +848,14 @@ const today=new Date(), iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padS
 const cin=document.getElementById('cin'), cout=document.getElementById('cout'), res=document.getElementById('result');
 const bookform=document.getElementById('bookform'), kids=document.getElementById('kids');
 const childAgeFields=document.getElementById('child-ages');
+const bookingParams=new URLSearchParams(location.search);
+if(bookingParams.get('session_id')?.startsWith('cs_test_')){
+  res.classList.add('on');
+  res.textContent=L('Ai revenit din Stripe Test. Nu a fost creată o rezervare reală.','You returned from Stripe Test. No real reservation was created.');
+  bookingParams.delete('session_id');
+  const returnQuery=bookingParams.toString();
+  history.replaceState(null,'',location.pathname+(returnQuery?'?'+returnQuery:'')+'#rezerva');
+}
 const searchButton=bookform.querySelector('button[type="submit"]');
 cin.min=iso(today);
 cin.addEventListener('change',()=>{
@@ -898,13 +910,55 @@ bookform.addEventListener('submit',async event=>{
     }
     const priceFormat=new Intl.NumberFormat(L('ro-RO','en-GB'),{style:'currency',currency:'RON',currencyDisplay:'code'});
     res.replaceChildren();
+    const checkoutStatus=document.createElement('p');
+    checkoutStatus.className='checkout-status';
+    checkoutStatus.setAttribute('role','status');
+    let checkoutPending=false;
     for(const room of rooms){
+      const option=document.createElement('div');
+      option.className='room-option';
       const line=document.createElement('p');
       const amount=Number(room.pret_camera);
-      const price=Number.isFinite(amount)&&amount>0?priceFormat.format(amount)+' '+L('pentru sejur','for the stay'):'';
+      const hasQuote=Number.isFinite(amount)&&amount>0;
+      const price=hasQuote?priceFormat.format(amount)+' '+L('pentru sejur','for the stay'):'';
       line.textContent=[room.nume_camera,price,L(`${room.numar_camere} disponibile`,`${room.numar_camere} available`)].filter(Boolean).join(' · ');
-      res.appendChild(line);
+      option.appendChild(line);
+      if(hasQuote&&room.id_camera!=null&&room.id_rateplan!=null){
+        const checkoutButton=document.createElement('button');
+        checkoutButton.className='btn';
+        checkoutButton.type='button';
+        checkoutButton.textContent=L('Testează plata pentru această cameră','Test checkout for this room');
+        checkoutButton.addEventListener('click',async ()=>{
+          if(checkoutPending) return;
+          checkoutPending=true;
+          searchButton.disabled=true;
+          checkoutButton.disabled=true;
+          checkoutStatus.textContent=L('Se deschide Stripe Test…','Opening Stripe Test…');
+          try{
+            const response=await fetch('/api/create-checkout-session',{
+              method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({...query,action:'sandbox_initial_booking',orderId:crypto.randomUUID(),
+                roomId:String(room.id_camera),rateId:String(room.id_rateplan),expectedPrice:String(room.pret_camera)})
+            });
+            if(!response.ok) throw new Error('Checkout unavailable');
+            const checkout=await response.json();
+            const url=new URL(checkout.url);
+            if(checkout.environment!=='sandbox'||checkout.reservationSimulated!==true||checkout.pmsWritePerformed!==false
+              ||url.origin!=='https://checkout.stripe.com'||url.username||url.password) throw new Error('Invalid sandbox checkout');
+            location.assign(url.href);
+          }catch{
+            checkoutStatus.textContent=L('Plata de test nu poate fi deschisă. Verifică din nou disponibilitatea și reîncearcă.','Test checkout could not open. Check availability again and retry.');
+            checkoutPending=false;
+            searchButton.disabled=false;
+            checkoutButton.disabled=false;
+          }
+        });
+        option.appendChild(checkoutButton);
+      }
+      res.appendChild(option);
     }
+    res.appendChild(checkoutStatus);
   }catch{
     res.textContent=L('Disponibilitatea nu poate fi verificată momentan. Încearcă din nou.','Availability is temporarily unavailable. Please try again.');
   }finally{
