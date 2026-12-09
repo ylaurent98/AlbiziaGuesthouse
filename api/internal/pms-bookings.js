@@ -11,6 +11,7 @@ module.exports=async(req,res)=>{
  if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return res.status(401).json({error:'Unauthorized'});
  try{
  const b=typeof req.body==='string'?JSON.parse(req.body):req.body;
+ if(b?.action==='initial_booking_recover')return res.status(200).json(await require('../../backend/pms/recover-initial.cjs').recoverInitial(b.orderId));
  if(b?.action==='payment_dry_run')return res.status(200).json(await require('../../backend/pms/register.cjs').dryRun(b));
  if(b?.action==='payment_claim_test')return res.status(200).json(await require('../../backend/pms/claim-test.cjs').claimTest(b));
  if(['payment_review_list','payment_review_refresh','payment_review_recorded','payment_review_retry'].includes(b?.action))return res.status(200).json(await require('../../backend/pms/review.cjs').review(b));
