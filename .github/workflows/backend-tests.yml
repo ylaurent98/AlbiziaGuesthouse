@@ -1,0 +1,17 @@
+name: Backend regression tests
+on:
+  push:
+    branches: [feature/booking-engine-api]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pms-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/pms-register-live.test.cjs tests/pms-reconcile.test.cjs
