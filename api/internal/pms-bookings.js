@@ -1,4 +1,5 @@
 const {timingSafeEqual}=require('node:crypto');
+const {saveSnapshots}=require('../../backend/pms/snapshot.cjs');
 const {getBookings}=require('../../backend/pms/read.cjs');
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');
@@ -10,7 +11,9 @@ module.exports=async(req,res)=>{
  if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return res.status(401).json({error:'Unauthorized'});
  try{
  const b=typeof req.body==='string'?JSON.parse(req.body):req.body;
+ const fetchedAt=new Date().toISOString();
  const bookings=await getBookings(b);
+ if(b.persist===true){const saved=await saveSnapshots(bookings,fetchedAt);return res.status(200).json({bookings,saved,fetchedAt});}
  return res.status(200).json({bookings});
  }catch{return res.status(502).json({error:'PMS read failed; verify query and response format'});}
 };
