@@ -20,6 +20,8 @@ async function registerLive(orderId,lookup){
  const session=await stripe.checkout.sessions.retrieve(row.provider_checkout_id,{expand:['payment_intent.latest_charge']});
  const pi=session.payment_intent,charge=pi?.latest_charge;
  if(session.livemode!==true||session.mode!=='payment'||session.payment_status!=='paid'||session.metadata?.order_id!==orderId||session.amount_total!==row.amount_minor||session.currency!=='ron'||pi?.id!==row.provider_payment_id||pi.livemode!==true||pi.status!=='succeeded'||pi.amount_received!==row.amount_minor||pi.currency!=='ron'||!charge||charge.refunded!==false||charge.amount_refunded!==0||charge.disputed!==false)throw new Error('Stripe verification failed');
+ lookup=row.registration_lookup;
+ if(!lookup)throw Error('Trusted booking lookup missing');
  const query={checkin:lookup.checkin,checkout:lookup.checkout,adults:lookup.adults,childAges:lookup.childAges||[]};
  const matches=(await getBookings(query)).filter(x=>x.reservationId===String(row.reservation_id));
  if(matches.length!==1)throw new Error('Reservation not unique');
