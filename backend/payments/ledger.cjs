@@ -10,7 +10,7 @@ async function request(method,query,body){
  return rows[0];
 }
 async function createTestOrder(orderId,amount,provider,total,percentage){
- return request('POST','',{order_id:orderId,amount_minor:amount,currency:'RON',environment:'sandbox',provider,booking_total_minor:total,deposit_percentage:percentage});
+ return request('POST','',{order_id:orderId,amount_minor:amount,currency:'RON',environment:'sandbox',provider,booking_total_minor:total,deposit_percentage:percentage,payment_purpose:percentage===100?'full_payment':'deposit'});
 }
 async function attachCheckout(orderId,checkoutId){
  return request('PATCH','?order_id=eq.'+encodeURIComponent(orderId)+'&environment=eq.sandbox&provider_checkout_id=is.null',{provider_checkout_id:checkoutId});
