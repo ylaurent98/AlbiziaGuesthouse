@@ -1,0 +1,14 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {review}=require('../backend/pms/review.cjs');
+const {confirmLive}=require('../backend/payments/live-confirm.cjs');
+const {calculateBalance}=require('../backend/payments/balance.cjs');
+const orderId='9929d5cb-65a5-46ea-b3b1-928e4bd4ee79';
+const base={orderId,verified:true,verifiedAbsent:true,reason:'Independently checked payment records',attemptedAt:'2026-12-09T08:00:00Z',checkedAt:'2026-12-09T09:00:00Z'};
+test('review rejects missing manual verification',async()=>{await assert.rejects(review({...base,action:'payment_review_recorded',verified:false}),/Manual verification/);});
+test('retry rejects missing absence verification',async()=>{await assert.rejects(review({...base,action:'payment_review_retry',verifiedAbsent:false}),/absence verification/);});
+test('review rejects invalid order ID',async()=>{await assert.rejects(review({...base,action:'payment_review_refresh',orderId:'invalid'}),/Invalid order/);});
+test('live confirmation disabled by default',async()=>{await assert.rejects(confirmLive({}),/disabled/);});
+test('live confirmation rejects sandbox session',async()=>{const old={PAYMENT_MODE:process.env.PAYMENT_MODE,ENABLE_LIVE_PAYMENT_WEBHOOK:process.env.ENABLE_LIVE_PAYMENT_WEBHOOK};try{process.env.PAYMENT_MODE='live';process.env.ENABLE_LIVE_PAYMENT_WEBHOOK='true';await assert.rejects(confirmLive({livemode:false}),/Invalid live session/);}finally{for(const [k,v] of Object.entries(old)){if(v===undefined)delete process.env[k];else process.env[k]=v;}}});
+test('balance deducts pending and unrecorded amounts',()=>{assert.equal(calculateBalance(28000,5000,10000).availableMinor,13000);});
+test('balance cannot become negative',()=>{assert.equal(calculateBalance(5000,5000,10000).availableMinor,0);});

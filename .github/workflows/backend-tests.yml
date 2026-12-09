@@ -1,0 +1,19 @@
+name: Backend regression tests
+on:
+  push:
+    branches: [feature/booking-engine-api]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pms-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: find backend api tests -type f '(' -name '*.js' -o -name '*.cjs' ')' -print0 | xargs -0 -n1 node --check
+      - run: node --test tests/*.test.cjs

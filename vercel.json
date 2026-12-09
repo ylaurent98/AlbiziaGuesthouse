@@ -1,0 +1,20 @@
+{
+  "crons": [
+    {
+      "path": "/api/health/database",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/internal/reconcile-payments",
+      "schedule": "0 9 * * *"
+    }
+  ],
+  "functions": {
+    "api/internal/reconcile-payments.js": {
+      "maxDuration": 60
+    },
+    "api/payments/webhook.js": {
+      "maxDuration": 60
+    }
+  }
+}

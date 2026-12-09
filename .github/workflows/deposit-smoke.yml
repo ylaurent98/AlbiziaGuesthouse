@@ -1,0 +1,53 @@
+name: Sandbox deposit integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/booking-engine-api]
+    paths: ['.github/workflows/deposit-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  deposit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify initial checkout and deposit amounts
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const {randomUUID}=require('node:crypto');
+          async function post(path,body){
+            const r=await fetch('https://albizia-stay.vercel.app'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(60000),redirect:'error'});
+            return {status:r.status,data:await r.json()};
+          }
+          (async()=>{
+            let tested=0;
+            for(const [n,pct,full] of [[1,100,false],[2,50,false],[3,30,false],[3,100,true]]){
+              let q,room;
+              const today=new Date().toISOString().slice(0,10);
+              for(const offset of [1,3,7,14,30,60,180,210,240]){
+                const checkin=new Date(Date.parse(today)+offset*86400000).toISOString().slice(0,10);
+                const checkout=new Date(Date.parse(checkin)+n*86400000).toISOString().slice(0,10);
+                q={checkin,checkout,adults:2,childAges:[]};
+                const a=await post('/api/booking/availability',q);
+                if(a.status===409){console.log('Unavailable',checkin,n,String(a.data.error||'').slice(0,120));continue;}
+                assert.equal(a.status,200);
+                room=a.data.camere.find(r=>r.bookableForGuests&&Number(r.pret_camera)>0);
+                if(room)break;
+              }
+              if(!room){console.log('SKIP no eligible room',n);continue;}
+              const body={...q,action:'initial_booking',orderId:randomUUID(),roomId:String(room.id_camera),rateId:String(room.id_rateplan),expectedPrice:String(room.pret_camera),name:'TEST CI',email:'test@example.com',phone:'0700000000',payInFull:full};
+              const x=await post('/api/create-checkout-session',body);
+              assert.equal(x.status,200,'Checkout failed at '+String(x.data.stage));
+              assert.equal(x.data.environment,'sandbox');assert.equal(x.data.reservationSimulated,true);assert.equal(x.data.pmsWritePerformed,false);
+              assert.equal(x.data.depositPercentage,pct);assert.equal(x.data.amount,Math.round(x.data.total*pct/100));assert.equal(x.data.balance,x.data.total-x.data.amount);
+              assert.equal(new URL(x.data.url).hostname,'checkout.stripe.com');
+              const duplicate=await post('/api/create-checkout-session',body);assert.notEqual(duplicate.status,200);
+              console.log('PASS deposit',n,pct,'order',body.orderId);tested++;
+            }
+            assert.ok(tested>0,'No eligible stay tested');
+            console.log('Completed cases',tested,'of 4; unpaid sandbox sessions will expire');
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
