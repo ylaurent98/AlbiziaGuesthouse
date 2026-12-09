@@ -1,6 +1,6 @@
 const {createHmac,timingSafeEqual}=require('node:crypto');
 const {getBookings,isoDate}=require('./read.cjs');
-const {getTestBalance,testEnabled}=require('../payments/balance.cjs');
+const {getTestBalance,getLiveBalance,testEnabled}=require('../payments/balance.cjs');
 function key(){const k=process.env.BOOKING_LINK_SECRET;if(!k||k.length<32)throw new Error('Booking access disabled');return k;}
 function sign(s){return createHmac('sha256',key()).update(s).digest('base64url');}
 function issueLinkToken({reservationId,checkin,checkout,adults,childAges=[],expiresAt}){
@@ -23,8 +23,9 @@ async function status(token){
  if(matches.length!==1)throw new Error('Booking requires review');
  const r=matches[0];
  const sandbox=process.env.PAYMENT_MODE==='test';
- const amounts=sandbox?await getTestBalance(r.reservationId,r.balanceMinor):{pendingMinor:null,onlineConfirmedMinor:null,availableMinor:0,overallocatedMinor:null};
- return {...amounts,paymentEnvironment:sandbox?'sandbox':'disabled',reservationId:r.reservationId,checkin:r.checkin,checkout:r.checkout,status:r.status,totalMinor:r.totalMinor,paidMinor:r.paidMinor,balanceMinor:r.balanceMinor,payments:r.payments,currency:'RON',paymentEnabled:testEnabled()&&r.detailsMatch&&r.status==='Rezervare confirmata'&&amounts.availableMinor>0,detailsMatch:r.detailsMatch};
+ const live=process.env.PAYMENT_MODE==='live'&&process.env.ENABLE_LIVE_PAYMENT_WEBHOOK==='true';
+ const amounts=live?await getLiveBalance(r.reservationId,r.balanceMinor):sandbox?await getTestBalance(r.reservationId,r.balanceMinor):{pendingMinor:null,onlineConfirmedMinor:null,availableMinor:0,overallocatedMinor:null};
+ return {...amounts,paymentEnvironment:sandbox?'sandbox':live?'live':'disabled',reservationId:r.reservationId,checkin:r.checkin,checkout:r.checkout,status:r.status,totalMinor:r.totalMinor,paidMinor:r.paidMinor,balanceMinor:r.balanceMinor,payments:r.payments,currency:'RON',paymentEnabled:testEnabled()&&r.detailsMatch&&r.status==='Rezervare confirmata'&&amounts.availableMinor>0,detailsMatch:r.detailsMatch};
 }
 function validateAmount(amountMinor,balanceMinor){
  if(!Number.isSafeInteger(amountMinor)||!Number.isSafeInteger(balanceMinor)||amountMinor<=0||amountMinor>balanceMinor)throw new Error('Invalid payment amount');
