@@ -252,6 +252,8 @@ p{margin:0 0 1em;max-width:62ch}
 .bookform label{display:flex;flex-direction:column;gap:6px;font-weight:500}
 .bookform input,.bookform select{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px "DM Sans";padding:0 14px}
 .bookform .full{grid-column:1/-1}
+#child-ages:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:16px}
+#child-ages input{width:100%;min-width:0}
 .result{grid-column:1/-1;border-radius:16px;padding:16px;background:var(--bg);display:none}
 .result.on{display:block}
 details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
@@ -264,20 +266,13 @@ details pre{background:var(--ink);color:var(--bg);padding:16px;border-radius:12p
       <p class="mono">REZERVĂ</p>
       <h2>Stai printre arborii de mătase.</h2>
       <p style="margin-top:18px">30 de camere, grădină, bucătărie comună și acces la ateliere. Alege datele și îți arătăm ce e liber.</p>
-      <p class="mono" style="color:var(--muted)">Motorul de rezervări se conectează la 5stardesk. Până atunci, formularul e doar demonstrativ.</p>
-      <details>
-        <summary>Notă tehnică: conectarea la 5stardesk</summary>
-        <p style="margin-top:10px">Formularul trimite căutarea către <code>BookingProvider.search()</code>. Cheia API 5stardesk nu se pune niciodată în pagină: cererea trece printr-un mic server propriu (proxy) care adaugă cheia și răspunde cu camerele libere.</p>
-<pre>BookingProvider.endpoint = "/api/availability"; // proxy-ul tău
-// răspuns așteptat: [{ id, nume, pret, disponibile }]</pre>
-      </details>
     </div>
     <form class="bookform" id="bookform" novalidate>
       <label>Check-in<input type="date" id="cin" required></label>
       <label>Check-out<input type="date" id="cout" required></label>
       <label>Adulți<select id="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
       <label>Copii<select id="kids"><option selected>0</option><option>1</option><option>2</option><option>3</option></select></label>
-      <label class="full">Tip cameră<select id="room"><option value="">Orice cameră</option><option disabled>Tipurile se încarcă din 5stardesk</option></select></label>
+      <div class="full" id="child-ages" hidden></div>
       <button class="btn full" type="submit" style="justify-content:center">Verifică disponibilitatea</button>
       <div class="result" id="result" role="status" aria-live="polite"></div>
     </form>
@@ -750,11 +745,8 @@ void main(){ float b=bicubic(uv); float w=max(fwidth(b)*.8,1e-4); float al=smoot
 "Frunzele se pliază":"The leaves fold","Liniște în grădină. Somn bun.":"Quiet in the garden. Sleep well.",
 "REZERVĂ":"BOOK","Stai printre arborii de mătase.":"Stay among the silk trees.",
 "30 de camere, grădină, bucătărie comună și acces la ateliere. Alege datele și îți arătăm ce e liber.":"30 rooms, a garden, a shared kitchen and access to workshops. Choose your dates and we'll show you what's free.",
-"Motorul de rezervări se conectează la 5stardesk. Până atunci, formularul e doar demonstrativ.":"The booking engine will connect to 5stardesk. Until then, this form is a demo only.",
-"Notă tehnică: conectarea la 5stardesk":"Technical note: connecting to 5stardesk",
-"Formularul trimite căutarea către":"The form sends the search to",
-". Cheia API 5stardesk nu se pune niciodată în pagină: cererea trece printr-un mic server propriu (proxy) care adaugă cheia și răspunde cu camerele libere.":". The 5stardesk API key never goes into the page: the request passes through a small server of your own (a proxy) that adds the key and replies with the free rooms.",
-"Adulți":"Adults","Copii":"Children","Tip cameră":"Room type","Orice cameră":"Any room","Tipurile se încarcă din 5stardesk":"Room types load from 5stardesk",
+"Adulți":"Adults","Copii":"Children","Verifică disponibilitatea":"Check availability",
+"Vârsta copilului 1":"Child 1 age","Vârsta copilului 2":"Child 2 age","Vârsta copilului 3":"Child 3 age",
 "PENTRU CINE":"WHO IT'S FOR","Oameni curioși care caută confort cu personalitate.":"Curious people looking for comfort with personality.",
 "Călători, prieteni, artiști, makers și oameni care vor să încerce ceva împreună. Natură observată, nu promisiuni mari: senzori în seră, ritm în grădină, lumină bună și o comunitate mică.":"Travellers, friends, artists, makers and people who want to try something together. Nature observed, not big promises: sensors in the greenhouse, rhythm in the garden, good light and a small community.",
 "frunze":"leaves","floare de mătase":"silk flower","senzori":"sensors","seră":"greenhouse","natură":"nature","lumină":"light","ritm":"rhythm","comunitate":"community",
@@ -825,30 +817,92 @@ function loopPat(t){ if(patOn) drawPattern(t); requestAnimationFrame(loopPat); }
 if(RM){ for(let s=0;s<1500;s++) gs(); drawPattern(0); } else requestAnimationFrame(loopPat);
 window.addEventListener('themechange',()=>{ if(RM) drawPattern(0); });
 
-/* ---------- booking (5stardesk-ready) ---------- */
+/* ---------- booking availability ---------- */
 const BookingProvider = {
-  endpoint: null, // ex. "/api/availability" — proxy propriu către 5stardesk; cheia API stă doar pe server
-  async search(q){
-    if(!this.endpoint) return { demo:true };
-    const r = await fetch(this.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});
-    if(!r.ok) throw new Error('Serverul de rezervări nu a răspuns.');
-    return { rooms: await r.json() };
+  async search(query){
+    const response = await fetch('/api/booking/availability', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(query)
+    });
+    if(response.status===409) return [];
+    if(!response.ok) throw new Error('Availability request failed');
+    const data = await response.json();
+    if(!Array.isArray(data.camere)) throw new Error('Invalid availability response');
+    return data.camere.filter(room=>room.bookableForGuests);
   }
 };
 window.BookingProvider = BookingProvider;
 const today=new Date(), iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const cin=document.getElementById('cin'), cout=document.getElementById('cout'), res=document.getElementById('result');
-cin.min=iso(today); cin.addEventListener('change',()=>{ const d=new Date(cin.value+'T12:00'); d.setDate(d.getDate()+1); cout.min=iso(d); if(!cout.value||cout.value<=cin.value) cout.value=iso(d); });
-document.getElementById('bookform').addEventListener('submit',async e=>{
-  e.preventDefault(); res.classList.add('on');
-  if(!cin.value||!cout.value||cout.value<=cin.value){ res.textContent=L('Alege o dată de check-in și una de check-out după ea.','Choose a check-in date and a check-out date after it.'); return; }
-  const nights=Math.round((new Date(cout.value+'T12:00')-new Date(cin.value+'T12:00'))/864e5);
-  const q={checkIn:cin.value,checkOut:cout.value,adults:+document.getElementById('adults').value,children:+document.getElementById('kids').value,roomType:document.getElementById('room').value||null};
-  res.textContent=L('Caut camere libere…','Looking for free rooms…');
-  try{ const out=await BookingProvider.search(q);
-    if(out.demo){ res.textContent=L(`${nights} ${nights===1?'noapte':'nopți'}, ${q.adults} adulți${q.children?`, ${q.children} copii`:''}. Disponibilitatea reală va veni din 5stardesk după conectare.`,`${nights} ${nights===1?'night':'nights'}, ${q.adults} adults${q.children?`, ${q.children} children`:''}. Real availability will come from 5stardesk once it's connected.`); return; }
-    res.innerHTML=''; for(const r of out.rooms){ const p=document.createElement('p'); p.textContent=`${r.nume} · ${r.pret} · ${r.disponibile} ${L('libere','free')}`; res.appendChild(p); }
-  }catch(err){ res.textContent=err.message; }
+const bookform=document.getElementById('bookform'), kids=document.getElementById('kids');
+const childAgeFields=document.getElementById('child-ages');
+const searchButton=bookform.querySelector('button[type="submit"]');
+cin.min=iso(today);
+cin.addEventListener('change',()=>{
+  if(!cin.value) return;
+  const nextDay=new Date(cin.value+'T12:00');
+  nextDay.setDate(nextDay.getDate()+1);
+  cout.min=iso(nextDay);
+  if(!cout.value||cout.value<=cin.value) cout.value=cout.min;
+});
+function updateChildAges(){
+  const count=Number(kids.value);
+  while(childAgeFields.children.length>count) childAgeFields.lastElementChild.remove();
+  for(let index=childAgeFields.children.length;index<count;index++){
+    const label=document.createElement('label');
+    const caption=document.createElement('span');
+    caption.textContent=tr('Vârsta copilului '+(index+1));
+    const input=document.createElement('input');
+    input.type='number';
+    input.min='0';
+    input.max='17';
+    input.step='1';
+    input.required=true;
+    label.append(caption,input);
+    childAgeFields.appendChild(label);
+  }
+  childAgeFields.hidden=count===0;
+}
+kids.addEventListener('change',updateChildAges);
+updateChildAges();
+bookform.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(searchButton.disabled) return;
+  res.classList.add('on');
+  if(!cin.value||!cout.value||cin.value<cin.min||cout.value<=cin.value){
+    res.textContent=L('Alege date de check-in și check-out valide.','Choose valid check-in and check-out dates.');
+    return;
+  }
+  const ageInputs=[...childAgeFields.querySelectorAll('input')];
+  if(ageInputs.some(input=>!input.validity.valid)){
+    res.textContent=L('Introdu vârsta fiecărui copil (0–17 ani).','Enter each child’s age (0–17 years).');
+    ageInputs.find(input=>!input.validity.valid)?.focus();
+    return;
+  }
+  const query={checkin:cin.value,checkout:cout.value,adults:Number(document.getElementById('adults').value),childAges:ageInputs.map(input=>input.valueAsNumber)};
+  res.textContent=L('Căutăm camere disponibile…','Checking room availability…');
+  searchButton.disabled=true;
+  try{
+    const rooms=await BookingProvider.search(query);
+    if(!rooms.length){
+      res.textContent=L('Nu sunt camere disponibile pentru această căutare. Încearcă alte date.','No rooms are available for this search. Try different dates.');
+      return;
+    }
+    const priceFormat=new Intl.NumberFormat(L('ro-RO','en-GB'),{style:'currency',currency:'RON',currencyDisplay:'code'});
+    res.replaceChildren();
+    for(const room of rooms){
+      const line=document.createElement('p');
+      const amount=Number(room.pret_camera);
+      const price=Number.isFinite(amount)&&amount>0?priceFormat.format(amount)+' '+L('pentru sejur','for the stay'):'';
+      line.textContent=[room.nume_camera,price,L(`${room.numar_camere} disponibile`,`${room.numar_camere} available`)].filter(Boolean).join(' · ');
+      res.appendChild(line);
+    }
+  }catch{
+    res.textContent=L('Disponibilitatea nu poate fi verificată momentan. Încearcă din nou.','Availability is temporarily unavailable. Please try again.');
+  }finally{
+    searchButton.disabled=false;
+  }
 });
 
 /* ---------- scrollytelling ---------- */
