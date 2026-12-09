@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.worker-assets/
+.dev.vars*
+.env*
+!.env.example

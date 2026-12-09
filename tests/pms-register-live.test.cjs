@@ -15,7 +15,7 @@ function fixture(options={}){
  const response=(data,ok=true)=>({ok,json:async()=>data});
  const module={exports:{}};
  const context={module,URL,AbortSignal,process:{env:{PAYMENT_MODE:options.mode||'live',ENABLE_PMS_PAYMENT_WRITES:options.disabled?'false':'true',STRIPE_SECRET_KEY:'sk_live_mock_not_real',SUPABASE_URL:'https://mock.invalid',SUPABASE_SECRET_KEY:'mock',FIVESTARDESK_T:'mock',FIVESTARDESK_T1:'mock'}},require(name){
- if(name==='stripe')return class{constructor(){this.checkout={sessions:{retrieve:async()=>session}};}};
+ if(name==='../payments/stripe-client.cjs')return {stripeClient:()=>({checkout:{sessions:{retrieve:async()=>session}}})};
  if(name==='./read.cjs')return {getBookings:async()=>[booking()]};
  if(name==='./register.cjs')return {prepareRequest:(reservationId,amountMinor)=>({actiune:'platit',id_rezervare:reservationId,suma:(amountMinor/100).toFixed(2),tip_plata:'card'})};
  throw Error('Unexpected dependency');

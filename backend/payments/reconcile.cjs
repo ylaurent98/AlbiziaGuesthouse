@@ -1,14 +1,15 @@
-const Stripe=require('stripe');
+const {stripeClient}=require('./stripe-client.cjs');
 const {confirmPayment}=require('./confirm.cjs');
 const {releaseExpired}=require('./expire.cjs');
 const {attachCheckout}=require('./ledger.cjs');
+const batchSize=2;
 async function reconcile(live=false){
  const {SUPABASE_URL,SUPABASE_SECRET_KEY,STRIPE_SECRET_KEY,PAYMENT_MODE}=process.env;
  if((live?(PAYMENT_MODE!=='live'||process.env.ENABLE_LIVE_PAYMENT_WEBHOOK!=='true'||!/^sk_live_/.test(STRIPE_SECRET_KEY||'')):(PAYMENT_MODE!=='test'||!/^sk_test_/.test(STRIPE_SECRET_KEY||'')))||!SUPABASE_URL||!SUPABASE_SECRET_KEY)throw new Error('Test reconciliation disabled');
- const stripe=new Stripe(STRIPE_SECRET_KEY,{timeout:5000,maxNetworkRetries:0});
+ const stripe=stripeClient(STRIPE_SECRET_KEY);
  const url=new URL('/rest/v1/booking_payments',SUPABASE_URL);
  if(url.protocol!=='https:')throw new Error('HTTPS required');
- for(const [k,v] of Object.entries({select:'order_id,provider_checkout_id,amount_minor,created_at',environment:live?'eq.live':'eq.sandbox',provider:'eq.stripe',payment_state:'eq.pending',order:'stripe_checked_at.asc.nullsfirst,created_at.asc,order_id.asc',limit:live?'10':'100'}))url.searchParams.set(k,v);
+ for(const [k,v] of Object.entries({select:'order_id,provider_checkout_id,amount_minor,created_at',environment:live?'eq.live':'eq.sandbox',provider:'eq.stripe',payment_state:'eq.pending',order:'stripe_checked_at.asc.nullsfirst,created_at.asc,order_id.asc',limit:String(batchSize)}))url.searchParams.set(k,v);
  const res=await fetch(url,{headers:{apikey:SUPABASE_SECRET_KEY},signal:AbortSignal.timeout(5000),redirect:'error'});
  if(!res.ok)throw new Error('Ledger unavailable');
  const rows=await res.json();
@@ -25,7 +26,7 @@ async function reconcile(live=false){
  else {
  // Search only a bounded creation window. Absence is never proof of failure.
  const start=Math.floor(Date.parse(row.created_at)/1000);
- const list=await stripe.checkout.sessions.list({created:{gte:start-60,lte:start+600},limit:100});
+ const list=await stripe.checkout.sessions.list({created:{gte:start-60,lte:start+600},limit:20});
  const matches=list.data.filter(s=>s.metadata?.order_id===row.order_id);
  if(list.has_more||matches.length!==1){out.review++;continue;}
  session=matches[0];
@@ -40,6 +41,6 @@ async function reconcile(live=false){
  }
  const recovery=await fetch(new URL('/rest/v1/rpc/'+(live?'flag_stale_live_intents':'reconcile_initial_booking_intents'),SUPABASE_URL),{method:'POST',headers:{apikey:SUPABASE_SECRET_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(5000),redirect:'error'});
  if(!recovery.ok)throw new Error('Initial booking recovery unavailable');
- return {...out,batchLimitReached:rows.length===(live?10:100),initialIntentsRecovered:await recovery.json()};
+ return {...out,batchLimitReached:rows.length===batchSize,initialIntentsRecovered:await recovery.json()};
 }
 module.exports={reconcile};

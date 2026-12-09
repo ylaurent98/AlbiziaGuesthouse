@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "albizia-guesthouse-sandbox",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-03-01",
+  "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env", "fetch_redirect_error"],
+  "build": { "command": "node worker/build-assets.mjs" },
+  "assets": {
+    "directory": ".worker-assets",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "triggers": { "crons": ["0 8 * * *", "* * * * *"] },
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
+  "vars": {
+    "PAYMENT_MODE": "test",
+    "PAYMENT_PROVIDER": "stripe",
+    "ENABLE_STRIPE_SAMPLE": "false",
+    "ENABLE_TEST_INSTALLMENTS": "false",
+    "ENABLE_LIVE_INITIAL_CHECKOUT": "false",
+    "ENABLE_LIVE_INSTALLMENTS": "false",
+    "ENABLE_LIVE_PAYMENT_WEBHOOK": "false",
+    "ENABLE_PAYMENT_FIRST": "false",
+    "ENABLE_LIVE_BOOKINGS": "false",
+    "ENABLE_PMS_PAYMENT_WRITES": "false",
+    "ENABLE_AUTOMATIC_PMS_DISPATCH": "false",
+    "ENABLE_AUTOMATIC_REFUNDS": "false",
+    "ENABLE_BOOKING_EMAILS": "false"
+  }
+}

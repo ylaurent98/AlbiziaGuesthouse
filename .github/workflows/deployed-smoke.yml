@@ -1,6 +1,11 @@
 name: Deployed sandbox smoke tests
 on:
   workflow_dispatch:
+    inputs:
+      sandbox_url:
+        description: HTTPS sandbox Worker URL
+        required: true
+        type: string
   push:
     branches: [feature/booking-engine-api]
     paths: ['.github/workflows/deployed-smoke.yml']
@@ -14,10 +19,12 @@ jobs:
         with:
           node-version: '22'
       - name: Check deployed API without creating bookings or payments
+        env:
+          SANDBOX_URL: ${{ inputs.sandbox_url || 'https://albizia-stay.vercel.app' }}
         run: |
           node <<'JS'
           const assert=require('node:assert/strict');
-          const base='https://albizia-stay.vercel.app';
+          const base=new URL(process.env.SANDBOX_URL).origin;
           async function post(path,body){
             const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000),redirect:'error'});
             return {status:r.status,data:await r.json()};

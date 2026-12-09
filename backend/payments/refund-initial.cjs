@@ -1,4 +1,4 @@
-const Stripe=require('stripe');
+const {stripeClient}=require('./stripe-client.cjs');
 async function refundInitial(orderId){
  if(process.env.PAYMENT_MODE!=='live'||process.env.ENABLE_PAYMENT_FIRST!=='true'||process.env.ENABLE_AUTOMATIC_REFUNDS!=='true')throw Error('Refund disabled');
  const {SUPABASE_URL,SUPABASE_SECRET_KEY,STRIPE_SECRET_KEY}=process.env;
@@ -13,7 +13,7 @@ async function refundInitial(orderId){
  const intents=await db('initial_booking_intents','GET',{...filter,fulfillment_state:'eq.refund_required'});
  const payments=await db('booking_payments','GET',{...filter,payment_state:'eq.confirmed'});
  if(intents.length!==1||payments.length!==1||intents[0].deposit_minor!==payments[0].amount_minor)throw Error('Refund not eligible');
- const p=payments[0],i=intents[0],stripe=new Stripe(STRIPE_SECRET_KEY,{timeout:5000,maxNetworkRetries:0});
+ const p=payments[0],i=intents[0],stripe=stripeClient(STRIPE_SECRET_KEY);
  const pi=await stripe.paymentIntents.retrieve(p.provider_payment_id,{expand:['latest_charge']});
  if(!pi.livemode||pi.status!=='succeeded'||pi.amount_received!==p.amount_minor||pi.currency!=='ron'||!pi.latest_charge||pi.latest_charge.disputed!==false)throw Error('Refund verification failed');
  let refund;

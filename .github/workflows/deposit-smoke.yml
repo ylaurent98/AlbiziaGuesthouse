@@ -1,6 +1,11 @@
 name: Sandbox deposit integration
 on:
   workflow_dispatch:
+    inputs:
+      sandbox_url:
+        description: HTTPS sandbox Worker URL
+        required: true
+        type: string
   push:
     branches: [feature/booking-engine-api]
     paths: ['.github/workflows/deposit-smoke.yml']
@@ -14,12 +19,15 @@ jobs:
         with:
           node-version: '22'
       - name: Verify initial checkout and deposit amounts
+        env:
+          SANDBOX_URL: ${{ inputs.sandbox_url || 'https://albizia-stay.vercel.app' }}
         run: |
           node <<'JS'
           const assert=require('node:assert/strict');
           const {randomUUID}=require('node:crypto');
+          const base=new URL(process.env.SANDBOX_URL).origin;
           async function post(path,body){
-            const r=await fetch('https://albizia-stay.vercel.app'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(60000),redirect:'error'});
+            const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(60000),redirect:'error'});
             return {status:r.status,data:await r.json()};
           }
           (async()=>{

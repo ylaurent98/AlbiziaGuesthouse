@@ -19,7 +19,7 @@ function verify(token){
 async function status(token){
  const x=await require('./access.cjs').resolve(token);
  const rows=await getBookings(x);
- const matches=rows.filter(r=>r.reservationId===x.reservationId);
+ const matches=rows.filter(r=>r.reservationId===String(x.reservationId));
  if(matches.length!==1)throw new Error('Booking requires review');
  const r=matches[0];
  const sandbox=process.env.PAYMENT_MODE==='test';

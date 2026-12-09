@@ -1,4 +1,4 @@
-const Stripe=require('stripe');
+const {stripeClient}=require('../payments/stripe-client.cjs');
 const {getBookings}=require('./read.cjs');
 const {prepareRequest}=require('./register.cjs');
 async function registerLive(orderId,lookup){
@@ -16,7 +16,7 @@ async function registerLive(orderId,lookup){
  if(rows.length!==1)throw new Error('Payment not eligible');
  const row=rows[0];
  if(!row.reservation_id||!row.provider_payment_id||!row.provider_checkout_id||row.currency!=='RON'||!Number.isSafeInteger(row.amount_minor)||row.amount_minor<=0)throw new Error('Invalid ledger');
- const stripe=new Stripe(STRIPE_SECRET_KEY,{timeout:5000,maxNetworkRetries:0});
+ const stripe=stripeClient(STRIPE_SECRET_KEY);
  const session=await stripe.checkout.sessions.retrieve(row.provider_checkout_id,{expand:['payment_intent.latest_charge']});
  const pi=session.payment_intent,charge=pi?.latest_charge;
  if(session.livemode!==true||session.mode!=='payment'||session.payment_status!=='paid'||session.metadata?.order_id!==orderId||session.amount_total!==row.amount_minor||session.currency!=='ron'||pi?.id!==row.provider_payment_id||pi.livemode!==true||pi.status!=='succeeded'||pi.amount_received!==row.amount_minor||pi.currency!=='ron'||!charge||charge.refunded!==false||charge.amount_refunded!==0||charge.disputed!==false)throw new Error('Stripe verification failed');
@@ -27,6 +27,9 @@ async function registerLive(orderId,lookup){
  if(matches.length!==1)throw new Error('Reservation not unique');
  const booking=matches[0];
  if(!booking.detailsMatch||booking.paidMinor<0||booking.balanceMinor<row.amount_minor||!['Rezervare noua','Rezervare confirmata'].includes(booking.status))throw new Error('Reservation requires review');
+ if(['deposit','full_payment'].includes(row.payment_purpose)&&
+ (booking.checkin!==lookup.checkin||booking.checkout!==lookup.checkout||booking.totalMinor!==row.booking_total_minor))
+ throw new Error('Initial reservation does not match the paid quote');
  const request=prepareRequest(booking.reservationId,row.amount_minor);
  const claimed=await db('rpc/claim_pms_payment','POST',{}, {p_order_id:orderId,p_before_paid_minor:booking.paidMinor,p_lookup:query,p_payment_id:row.provider_payment_id,p_amount_minor:row.amount_minor});
  if(claimed.length!==1)return {claimed:false,pmsWritePerformed:false};

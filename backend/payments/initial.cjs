@@ -1,7 +1,7 @@
 const {createHash}=require('node:crypto');
-const {availability,dates,occupancy,reservation}=require('../5stardesk.cjs');
+const {availability,dates,occupancy}=require('../5stardesk.cjs');
 const {calculateDeposit,getDepositPercentage}=require('./deposit.cjs');
-const {createTestOrder,attachCheckout}=require('./ledger.cjs');
+const {attachCheckout}=require('./ledger.cjs');
 const {getProvider}=require('./provider.cjs');
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function validate(q){
@@ -35,15 +35,17 @@ async function initial(q,live=false){
  const res=await fetch(url,{method,headers:{apikey:SUPABASE_SECRET_KEY,'Content-Type':'application/json',Prefer:'return=representation'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(5000),redirect:'error'});
  if(!res.ok)throw Error('Booking intent unavailable or already exists');const rows=await res.json();if(rows.length!==1)throw Error('Booking intent conflict');return rows[0];
  }
- await db('POST',{}, {order_id:q.orderId,environment,request_hash:hash,lookup,total_minor:total,deposit_minor:deposit.amount,deposit_percentage:deposit.percentage,state:live?'creating':'reserved',...(live?{guest_details:{name:q.name,email:q.email,phone:q.phone,expectedPrice:q.expectedPrice}}:{})});
- let reservationId=null;
- if(live){
-  await require('./ledger.cjs').createLiveOrder(q.orderId,null,deposit.amount,total,deposit.percentage,lookup);
- }else await createTestOrder(q.orderId,deposit.amount,'stripe',total,deposit.percentage);
+ const begin=await fetch(new URL('/rest/v1/rpc/create_initial_checkout_order',SUPABASE_URL),{
+ method:'POST',headers:{apikey:SUPABASE_SECRET_KEY,'Content-Type':'application/json'},
+ body:JSON.stringify({p_order_id:q.orderId,p_environment:environment,p_request_hash:hash,p_lookup:lookup,
+ p_total_minor:total,p_deposit_minor:deposit.amount,p_deposit_percentage:deposit.percentage,
+ p_guest_details:live?{name:q.name,email:q.email,phone:q.phone,expectedPrice:q.expectedPrice}:null}),
+ signal:AbortSignal.timeout(5000),redirect:'error'});
+ if(!begin.ok||await begin.json()!==true)throw Error('Booking intent unavailable or already exists');
  const session=await getProvider().createCheckout({amount:deposit.amount,description:(live?'':'TEST - ')+String(room.nume_camera)+' booking',orderId:q.orderId,live});
  await attachCheckout(q.orderId,session.checkoutId,environment);
  // A webhook may already have moved the intent to a terminal state.
  try{await db('PATCH',{order_id:'eq.'+q.orderId,environment:'eq.'+environment,state:live?'eq.creating':'eq.reserved'},{state:live?'creating':'checkout_ready'});}catch(e){const current=await db('GET',{order_id:'eq.'+q.orderId,environment:'eq.'+environment});if(!['checkout_ready','paid','expired'].includes(current.state))throw e;}
- return {orderId:q.orderId,url:session.url,total,amount:deposit.amount,balance:deposit.balance,depositPercentage:deposit.percentage,currency:'RON',environment,reservationId,reservationSimulated:!live,pmsWritePerformed:false};
+ return {orderId:q.orderId,url:session.url,total,amount:deposit.amount,balance:deposit.balance,depositPercentage:deposit.percentage,currency:'RON',environment,reservationId:null,reservationSimulated:!live,pmsWritePerformed:false};
 }
 module.exports={initial,validate};
