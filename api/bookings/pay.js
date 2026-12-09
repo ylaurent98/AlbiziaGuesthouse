@@ -1,4 +1,4 @@
-const {verify,status,validateAmount}=require('../../backend/pms/manage.cjs');
+const {status,validateAmount}=require('../../backend/pms/manage.cjs');
 const {getProvider}=require('../../backend/payments/provider.cjs');
 const {attachCheckout}=require('../../backend/payments/ledger.cjs');
 module.exports=async(req,res)=>{
@@ -6,7 +6,6 @@ module.exports=async(req,res)=>{
  if(req.method!=='POST')return res.status(405).json({error:'POST required'});
  if(process.env.PAYMENT_MODE!=='test'||process.env.ENABLE_TEST_INSTALLMENTS!=='true'||(process.env.PAYMENT_PROVIDER||'stripe')!=='stripe'||!/^sk_test_/.test(process.env.STRIPE_SECRET_KEY||''))return res.status(503).json({error:'Test installments disabled'});
  const token=String(req.headers.authorization||'').replace(/^Bearer /,'');
- try{verify(token);}catch{return res.status(401).json({error:'Invalid booking access'});}
  let orderId;
  try{
  const q=typeof req.body==='string'?JSON.parse(req.body):req.body;
@@ -23,5 +22,5 @@ module.exports=async(req,res)=>{
  const checkout=await getProvider().createCheckout({amount:q.amountMinor,description:'TEST - Booking installment',orderId});
  await attachCheckout(orderId,checkout.checkoutId);
  return res.status(200).json({url:checkout.url,orderId,amountMinor:q.amountMinor,currency:'RON',environment:'sandbox'});
- }catch{return res.status(503).json({error:'Checkout unavailable; allocation may be held for review',...(orderId?{orderId}:{})});}
+ }catch(e){if(e instanceof require('../../backend/pms/access.cjs').InvalidAccess)return res.status(401).json({error:'Invalid booking access'});return res.status(503).json({error:'Checkout unavailable; allocation may be held for review',...(orderId?{orderId}:{})});}
 };
