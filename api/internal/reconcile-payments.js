@@ -10,8 +10,9 @@ module.exports=async(req,res)=>{
  const result={};let failed=false;
  if(process.env.PAYMENT_MODE==='test'){try{Object.assign(result,await reconcile());}catch{result.stripeError='Reconciliation unavailable';failed=true;}}
  if(process.env.PAYMENT_MODE==='live'){
- // Rotate independent jobs by UTC day to stay inside the serverless time budget.
- const slot=Math.floor(Date.now()/86400000)%3;
+ // Rotate independent jobs by UTC minute to stay inside the serverless time budget.
+ const slot=Math.floor(Date.now()/60000)%4;
+ if(slot===3){try{result.initial=await require('../../backend/payments/initial-worker.cjs').initialWorker();}catch{result.initialError='Initial fulfillment unavailable';failed=true;}return res.status(failed?503:200).json(result);}
  if(slot===0){try{result.stripe=await reconcile(true);}catch{result.stripeError='Reconciliation unavailable';failed=true;}return res.status(failed?503:200).json(result);}
  if(slot===1){try{result.dispatch=await require('../../backend/payments/live-dispatch.cjs').dispatchLive();}catch{result.dispatchError='Dispatch unavailable';failed=true;}return res.status(failed?503:200).json(result);}
  }
