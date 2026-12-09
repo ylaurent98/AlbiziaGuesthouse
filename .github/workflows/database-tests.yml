@@ -1,0 +1,50 @@
+name: Database migration tests
+on:
+  push:
+    branches: [feature/booking-engine-api]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: booking_test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: local_ci_only
+      PGDATABASE: booking_test
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          psql -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role bypassrls;'
+          for migration in payment-schema payment-stripe-migration payment-provider-migration payment-test-ledger-migration payment-deposit-migration payment-installments-migration pms-snapshot-migration payment-allocation-migration payment-installment-checkout payment-expiration-migration payment-purpose-migration payment-balance-migration booking-access-migration pms-reconciliation-migration pms-claim-test-migration pms-live-claim-migration pms-review-migration payment-live-preparation initial-booking-migration initial-booking-lifecycle initial-booking-recovery live-checkout-expiration live-initial-recovery live-installment-allocation payment-recovery-queue; do
+            echo "Applying $migration"
+            psql -v ON_ERROR_STOP=1 -f "backend/$migration.sql"
+          done
+      - run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          declare first_order uuid;
+          begin
+            first_order := public.allocate_live_checkout(123,6000,10000,now(),'{}'::jsonb);
+            begin
+              perform public.allocate_live_checkout(123,5000,10000,now(),'{}'::jsonb);
+              raise exception 'Over-allocation was accepted';
+            exception when raise_exception then
+              if sqlerrm <> 'Insufficient available balance' then raise; end if;
+            end;
+            perform public.allocate_live_checkout(123,4000,10000,now(),'{}'::jsonb);
+            if (select count(*) from public.booking_payments where reservation_id=123)<>2 then raise exception 'Unexpected allocation count'; end if;
+          end;
+          $$;
+          SQL
