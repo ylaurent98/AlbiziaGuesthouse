@@ -15,7 +15,7 @@ module.exports = async (req,res) => {
       if(live)return res.status(403).json({error:'Sandbox checkout only'});
       stage='initial_booking';
       const booking={...body,name:'Albizia Sandbox',email:'sandbox@example.com',phone:'0700000000'};
-      return res.status(200).json(await require('../backend/payments/initial.cjs').initial(booking,false));
+      return res.status(200).json(await require('../backend/payments/initial.cjs').initial(booking,false,value=>{stage=value;}));
     }
     if(body?.action==='initial_booking'){stage='initial_booking';return res.status(200).json(await require('../backend/payments/initial.cjs').initial(body,live));}
     if(live)return res.status(400).json({error:'Initial booking action required'});
