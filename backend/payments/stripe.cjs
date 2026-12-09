@@ -1,6 +1,6 @@
 const Stripe=require('stripe');
-async function createCheckout({amount,description,orderId,live=false}){
- if(live){if(process.env.PAYMENT_MODE!=='live'||process.env.ENABLE_LIVE_INITIAL_CHECKOUT!=='true'||!/^sk_live_/.test(process.env.STRIPE_SECRET_KEY||''))throw new Error('Live checkout disabled');}else if(!/^sk_test_/.test(process.env.STRIPE_SECRET_KEY||''))throw new Error('Test key required');
+async function createCheckout({amount,description,orderId,live=false,installment=false}){
+ if(live){if(process.env.PAYMENT_MODE!=='live'||(installment?process.env.ENABLE_LIVE_INSTALLMENTS:process.env.ENABLE_LIVE_INITIAL_CHECKOUT)!=='true'||!/^sk_live_/.test(process.env.STRIPE_SECRET_KEY||''))throw new Error('Live checkout disabled');}else if(!/^sk_test_/.test(process.env.STRIPE_SECRET_KEY||''))throw new Error('Test key required');
  const stripe=new Stripe(process.env.STRIPE_SECRET_KEY);
  const session=await stripe.checkout.sessions.create({
       ui_mode:'hosted_page',
