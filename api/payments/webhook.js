@@ -1,4 +1,5 @@
 const Stripe=require('stripe');
+const {releaseExpired}=require('../../backend/payments/expire.cjs');
 const {confirmPayment}=require('../../backend/payments/confirm.cjs');
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');
@@ -13,10 +14,11 @@ module.exports=async(req,res)=>{
   event=stripe.webhooks.constructEvent(Buffer.concat(chunks),req.headers['stripe-signature'],STRIPE_WEBHOOK_SECRET);
  }catch{return res.status(400).json({error:'Invalid webhook signature or body'});}
  if(event.livemode!==false)return res.status(400).json({error:'Live events not accepted'});
- if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return res.status(200).json({received:true});
+ if(!['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.expired'].includes(event.type))return res.status(200).json({received:true});
  try{
   const session=await stripe.checkout.sessions.retrieve(event.data.object.id);
   if(session.livemode!==false||session.mode!=='payment')throw new Error('Invalid session');
+  if(event.type==='checkout.session.expired'){await releaseExpired(session);return res.status(200).json({received:true});}
   if(session.payment_status!=='paid')return res.status(200).json({received:true});
   await confirmPayment({orderId:session.metadata?.order_id,checkoutId:session.id,paymentId:session.payment_intent,amount:session.amount_total,currency:session.currency});
   return res.status(200).json({received:true});
