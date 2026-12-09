@@ -5,7 +5,9 @@ module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='POST')return res.status(405).json({error:'POST required'});
  const {STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,PAYMENT_MODE}=process.env;
- if(PAYMENT_MODE!=='test'||!/^sk_test_/.test(STRIPE_SECRET_KEY||'')||!STRIPE_WEBHOOK_SECRET)return res.status(503).json({error:'Test webhook disabled'});
+ const live=PAYMENT_MODE==='live'&&process.env.ENABLE_LIVE_PAYMENT_WEBHOOK==='true'&&/^sk_live_/.test(STRIPE_SECRET_KEY||'');
+ const sandbox=PAYMENT_MODE==='test'&&/^sk_test_/.test(STRIPE_SECRET_KEY||'');
+ if((!live&&!sandbox)||!STRIPE_WEBHOOK_SECRET)return res.status(503).json({error:'Webhook disabled'});
  const stripe=new Stripe(STRIPE_SECRET_KEY);
  let event;
  try{
@@ -13,13 +15,14 @@ module.exports=async(req,res)=>{
   for await(const chunk of req){const b=Buffer.from(chunk);size+=b.length;if(size>1048576)return res.status(413).end();chunks.push(b);}
   event=stripe.webhooks.constructEvent(Buffer.concat(chunks),req.headers['stripe-signature'],STRIPE_WEBHOOK_SECRET);
  }catch{return res.status(400).json({error:'Invalid webhook signature or body'});}
- if(event.livemode!==false)return res.status(400).json({error:'Live events not accepted'});
+ if(event.livemode!==live)return res.status(400).json({error:'Wrong event environment'});
  if(!['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.expired'].includes(event.type))return res.status(200).json({received:true});
  try{
   const session=await stripe.checkout.sessions.retrieve(event.data.object.id);
-  if(session.livemode!==false||session.mode!=='payment')throw new Error('Invalid session');
-  if(event.type==='checkout.session.expired'){await releaseExpired(session);return res.status(200).json({received:true});}
+  if(session.livemode!==live||session.mode!=='payment')throw new Error('Invalid session');
+  if(event.type==='checkout.session.expired'){if(live)return res.status(503).json({error:'Live expiration requires reconciliation'});await releaseExpired(session);return res.status(200).json({received:true});}
   if(session.payment_status!=='paid')return res.status(200).json({received:true});
+  if(live){await require('../../backend/payments/live-confirm.cjs').confirmLive(session);return res.status(200).json({received:true});}
   await confirmPayment({orderId:session.metadata?.order_id,checkoutId:session.id,paymentId:session.payment_intent,amount:session.amount_total,currency:session.currency});
   return res.status(200).json({received:true});
  }catch{return res.status(503).json({error:'Payment verification or reconciliation failed'});}
