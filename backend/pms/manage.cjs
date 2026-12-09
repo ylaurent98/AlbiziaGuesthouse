@@ -17,7 +17,7 @@ function verify(token){
  return x;
 }
 async function status(token){
- const x=verify(token);
+ const x=await require('./access.cjs').resolve(token);
  const rows=await getBookings(x);
  const matches=rows.filter(r=>r.reservationId===x.reservationId);
  if(matches.length!==1)throw new Error('Booking requires review');
