@@ -11,6 +11,8 @@ module.exports=async(req,res)=>{
  if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return res.status(401).json({error:'Unauthorized'});
  try{
  const b=typeof req.body==='string'?JSON.parse(req.body):req.body;
+ if(b?.action==='payment_dry_run')return res.status(200).json(await require('../../backend/pms/register.cjs').dryRun(b));
+ if(b?.action!==undefined)return res.status(400).json({error:'Invalid action'});
  const fetchedAt=new Date().toISOString();
  const bookings=await getBookings(b);
  if(b.persist===true){const saved=await saveSnapshots(bookings,fetchedAt);return res.status(200).json({bookings,saved,fetchedAt});}
