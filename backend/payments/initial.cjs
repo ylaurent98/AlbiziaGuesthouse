@@ -15,6 +15,7 @@ async function initial(q,live=false){
  else 
  if(process.env.PAYMENT_MODE!=='test'||process.env.ENABLE_STRIPE_SAMPLE!=='true'||(process.env.PAYMENT_PROVIDER||'stripe')!=='stripe'||!/^sk_test_/.test(process.env.STRIPE_SECRET_KEY||''))throw Error('Initial sandbox checkout disabled');
  validate(q);
+ if(live&&(Date.parse(q.checkout)-Date.parse(q.checkin))/86400000>31)throw Error('Live booking maximum stay is 31 nights');
  const environment=live?'live':'sandbox';
  const lookup={checkin:q.checkin,checkout:q.checkout,adults:q.adults,childAges:q.childAges||[],roomId:q.roomId,rateId:q.rateId};
  const hash=createHash('sha256').update(JSON.stringify({...lookup,expectedPrice:q.expectedPrice,payInFull:q.payInFull??false,name:q.name,email:q.email,phone:q.phone})).digest('hex');
@@ -30,7 +31,7 @@ async function initial(q,live=false){
  if(base.protocol!=='https:')throw Error('HTTPS required');
  async function db(method,params,body){
  const url=new URL(base);for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);
- const res=await fetch(url,{method,headers:{apikey:SUPABASE_SECRET_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(body),signal:AbortSignal.timeout(5000),redirect:'error'});
+ const res=await fetch(url,{method,headers:{apikey:SUPABASE_SECRET_KEY,'Content-Type':'application/json',Prefer:'return=representation'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(5000),redirect:'error'});
  if(!res.ok)throw Error('Booking intent unavailable or already exists');const rows=await res.json();if(rows.length!==1)throw Error('Booking intent conflict');return rows[0];
  }
  await db('POST',{}, {order_id:q.orderId,environment,request_hash:hash,lookup,total_minor:total,deposit_minor:deposit.amount,deposit_percentage:deposit.percentage,state:live?'creating':'reserved'});
