@@ -36,6 +36,8 @@ async function reconcile(){
  else {out.review++;}
  }catch{out.review++;}
  }
- return {...out,batchLimitReached:rows.length===100};
+ const recovery=await fetch(new URL('/rest/v1/rpc/reconcile_initial_booking_intents',SUPABASE_URL),{method:'POST',headers:{apikey:SUPABASE_SECRET_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(5000),redirect:'error'});
+ if(!recovery.ok)throw new Error('Initial booking recovery unavailable');
+ return {...out,batchLimitReached:rows.length===100,initialIntentsRecovered:await recovery.json()};
 }
 module.exports={reconcile};
