@@ -8,7 +8,7 @@ async function reconcile(live=false){
  const stripe=new Stripe(STRIPE_SECRET_KEY,{timeout:5000,maxNetworkRetries:0});
  const url=new URL('/rest/v1/booking_payments',SUPABASE_URL);
  if(url.protocol!=='https:')throw new Error('HTTPS required');
- for(const [k,v] of Object.entries({select:'order_id,provider_checkout_id,amount_minor,created_at',environment:live?'eq.live':'eq.sandbox',provider:'eq.stripe',payment_state:'eq.pending',order:'created_at.asc,order_id.asc',limit:live?'10':'100'}))url.searchParams.set(k,v);
+ for(const [k,v] of Object.entries({select:'order_id,provider_checkout_id,amount_minor,created_at',environment:live?'eq.live':'eq.sandbox',provider:'eq.stripe',payment_state:'eq.pending',order:'stripe_checked_at.asc.nullsfirst,created_at.asc,order_id.asc',limit:live?'10':'100'}))url.searchParams.set(k,v);
  const res=await fetch(url,{headers:{apikey:SUPABASE_SECRET_KEY},signal:AbortSignal.timeout(5000),redirect:'error'});
  if(!res.ok)throw new Error('Ledger unavailable');
  const rows=await res.json();
@@ -18,6 +18,8 @@ async function reconcile(live=false){
  if(Date.now()>deadline){out.deferred=rows.length-out.checked;break;}
  out.checked++;
  try{
+ const touch=new URL('/rest/v1/booking_payments',SUPABASE_URL);touch.searchParams.set('order_id','eq.'+row.order_id);touch.searchParams.set('environment',live?'eq.live':'eq.sandbox');touch.searchParams.set('payment_state','eq.pending');
+ const marked=await fetch(touch,{method:'PATCH',headers:{apikey:SUPABASE_SECRET_KEY,'Content-Type':'application/json'},body:JSON.stringify({stripe_checked_at:new Date().toISOString()}),signal:AbortSignal.timeout(5000),redirect:'error'});if(!marked.ok)throw Error('Queue update failed');
  let session;
  if(row.provider_checkout_id){session=await stripe.checkout.sessions.retrieve(row.provider_checkout_id);}
  else {
