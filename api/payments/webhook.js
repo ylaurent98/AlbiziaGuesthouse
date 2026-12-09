@@ -23,7 +23,8 @@ module.exports=async(req,res)=>{
   if(event.type==='checkout.session.expired'){if(live)await require('../../backend/payments/live-expire.cjs').expireLive(session);else await releaseExpired(session);return res.status(200).json({received:true});}
   if(session.payment_status!=='paid')return res.status(200).json({received:true});
   if(live){const confirmed=await require('../../backend/payments/live-confirm.cjs').confirmLive(session);
-   if(!confirmed.reservationId){const fulfillment=await require('../../backend/payments/fulfill-initial.cjs').fulfillInitial(confirmed.orderId);if(!fulfillment.reservationId)return res.status(200).json({received:true,fulfillmentPending:true});}
+   if(!confirmed.reservationId){const fulfillment=await require('../../backend/payments/fulfill-initial.cjs').fulfillInitial(confirmed.orderId);if(fulfillment.refundRequired&&process.env.ENABLE_AUTOMATIC_REFUNDS==='true')await require('../../backend/payments/refund-initial.cjs').refundInitial(confirmed.orderId);
+    if(!fulfillment.reservationId)return res.status(200).json({received:true,fulfillmentPending:true});}
    if(confirmed.pmsState==='pending'&&process.env.ENABLE_PMS_PAYMENT_WRITES==='true'&&process.env.ENABLE_AUTOMATIC_PMS_DISPATCH==='true'){
     const result=await require('../../backend/pms/register-live.cjs').registerLive(confirmed.orderId);
     if(!result.claimed)return res.status(503).json({error:'Payment registration pending'});
