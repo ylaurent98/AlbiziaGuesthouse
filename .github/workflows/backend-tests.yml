@@ -15,5 +15,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --ignore-scripts
-      - run: find backend api tests -type f \\( -name '*.js' -o -name '*.cjs' \\) -print0 | xargs -0 -n1 node --check
+      - run: find backend api tests -type f '(' -name '*.js' -o -name '*.cjs' ')' -print0 | xargs -0 -n1 node --check
       - run: node --test tests/*.test.cjs
