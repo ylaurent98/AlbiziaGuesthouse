@@ -35,7 +35,8 @@ async function initial(q){
  await createTestOrder(q.orderId,deposit.amount,'stripe',total,deposit.percentage);
  const session=await getProvider().createCheckout({amount:deposit.amount,description:'TEST - '+String(room.nume_camera)+' booking',orderId:q.orderId});
  await attachCheckout(q.orderId,session.checkoutId);
- await db('PATCH',{order_id:'eq.'+q.orderId,environment:'eq.sandbox',state:'eq.reserved'},{state:'checkout_ready'});
+ // A webhook may already have moved the intent to a terminal state.
+ try{await db('PATCH',{order_id:'eq.'+q.orderId,environment:'eq.sandbox',state:'eq.reserved'},{state:'checkout_ready'});}catch(e){const current=await db('GET',{order_id:'eq.'+q.orderId,environment:'eq.sandbox'});if(!['checkout_ready','paid','expired'].includes(current.state))throw e;}
  return {orderId:q.orderId,url:session.url,total,amount:deposit.amount,balance:deposit.balance,depositPercentage:deposit.percentage,currency:'RON',environment:'sandbox',reservationSimulated:true,pmsWritePerformed:false};
 }
 module.exports={initial,validate};
