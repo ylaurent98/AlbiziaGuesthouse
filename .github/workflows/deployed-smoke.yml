@@ -1,0 +1,38 @@
+name: Deployed sandbox smoke tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/booking-engine-api]
+    paths: ['.github/workflows/deployed-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check deployed API without creating bookings or payments
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const base='https://albizia-stay.vercel.app';
+          async function post(path,body){
+            const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000),redirect:'error'});
+            return {status:r.status,data:await r.json()};
+          }
+          (async()=>{
+            const dates={checkin:'2027-07-10',checkout:'2027-07-17'};
+            const a=await post('/api/booking/calendar',dates);
+            assert.equal(a.status,200,'Calendar status');assert.ok(a.data.disp&&a.data.pret_minim);console.log('PASS calendar');
+            const b=await post('/api/booking/availability',{...dates,adults:2,childAges:[]});
+            assert.ok(b.status===200&&Array.isArray(b.data.camere)||b.status===409,'Availability response');console.log('PASS availability response',b.status);
+            const c=await post('/api/internal/pms-bookings',{action:'payment_review_list'});
+            assert.equal(c.status,401);console.log('PASS internal authorization');
+            const d=await post('/api/payments/webhook',{});
+            assert.equal(d.status,400);console.log('PASS unsigned webhook rejection');
+            const e=await post('/api/create-checkout-session',{action:'initial_booking'});
+            assert.equal(e.status,502);assert.equal(e.data.stage,'initial_booking');console.log('PASS initial booking validation');
+          })().catch(e=>{console.error(e.message);process.exitCode=1;});
+          JS
