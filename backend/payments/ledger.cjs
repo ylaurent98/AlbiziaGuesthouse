@@ -12,7 +12,10 @@ async function request(method,query,body){
 async function createTestOrder(orderId,amount,provider,total,percentage){
  return request('POST','',{order_id:orderId,amount_minor:amount,currency:'RON',environment:'sandbox',provider,booking_total_minor:total,deposit_percentage:percentage,payment_purpose:percentage===100?'full_payment':'deposit'});
 }
-async function attachCheckout(orderId,checkoutId){
- return request('PATCH','?order_id=eq.'+encodeURIComponent(orderId)+'&environment=eq.sandbox&provider_checkout_id=is.null',{provider_checkout_id:checkoutId});
+async function createLiveOrder(orderId,reservationId,amount,total,percentage,lookup){
+ return request('POST','',{order_id:orderId,reservation_id:reservationId,amount_minor:amount,currency:'RON',environment:'live',provider:'stripe',booking_total_minor:total,deposit_percentage:percentage,payment_purpose:percentage===100?'full_payment':'deposit',registration_lookup:lookup});
 }
-module.exports={createTestOrder,attachCheckout};
+async function attachCheckout(orderId,checkoutId,environment='sandbox'){
+ return request('PATCH','?order_id=eq.'+encodeURIComponent(orderId)+'&environment=eq.'+encodeURIComponent(environment)+'&provider_checkout_id=is.null',{provider_checkout_id:checkoutId});
+}
+module.exports={createTestOrder,createLiveOrder,attachCheckout};
