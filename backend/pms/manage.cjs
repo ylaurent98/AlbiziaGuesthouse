@@ -25,7 +25,7 @@ async function status(token){
  const sandbox=process.env.PAYMENT_MODE==='test';
  const live=process.env.PAYMENT_MODE==='live'&&process.env.ENABLE_LIVE_PAYMENT_WEBHOOK==='true';
  const amounts=live?await getLiveBalance(r.reservationId,r.balanceMinor):sandbox?await getTestBalance(r.reservationId,r.balanceMinor):{pendingMinor:null,onlineConfirmedMinor:null,availableMinor:0,overallocatedMinor:null};
- return {...amounts,paymentEnvironment:sandbox?'sandbox':live?'live':'disabled',reservationId:r.reservationId,checkin:r.checkin,checkout:r.checkout,status:r.status,totalMinor:r.totalMinor,paidMinor:r.paidMinor,balanceMinor:r.balanceMinor,payments:r.payments,currency:'RON',paymentEnabled:testEnabled()&&r.detailsMatch&&r.status==='Rezervare confirmata'&&amounts.availableMinor>0,detailsMatch:r.detailsMatch};
+ return {...amounts,paymentEnvironment:sandbox?'sandbox':live?'live':'disabled',reservationId:r.reservationId,checkin:r.checkin,checkout:r.checkout,status:r.status,totalMinor:r.totalMinor,paidMinor:r.paidMinor,balanceMinor:r.balanceMinor,payments:r.payments,currency:'RON',paymentEnabled:(testEnabled()||(live&&process.env.ENABLE_LIVE_INSTALLMENTS==='true'&&!!process.env.STRIPE_WEBHOOK_SECRET&&/^sk_live_/.test(process.env.STRIPE_SECRET_KEY||'')&&(process.env.PAYMENT_PROVIDER||'stripe')==='stripe'))&&r.detailsMatch&&r.status==='Rezervare confirmata'&&amounts.availableMinor>0,detailsMatch:r.detailsMatch};
 }
 function validateAmount(amountMinor,balanceMinor){
  if(!Number.isSafeInteger(amountMinor)||!Number.isSafeInteger(balanceMinor)||amountMinor<=0||amountMinor>balanceMinor)throw new Error('Invalid payment amount');
