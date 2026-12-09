@@ -25,11 +25,18 @@ jobs:
           (async()=>{
             let tested=0;
             for(const [n,pct,full] of [[1,100,false],[2,50,false],[3,30,false],[3,100,true]]){
-              const q={checkin:'2027-07-10',checkout:'2027-07-'+String(10+n),adults:2,childAges:[]};
-              const a=await post('/api/booking/availability',q);
-              if(a.status===409){console.log('SKIP unavailable or restricted stay',n);continue;}
-              assert.equal(a.status,200);
-              const room=a.data.camere.find(r=>r.bookableForGuests&&Number(r.pret_camera)>0);
+              let q,room;
+              const today=new Date().toISOString().slice(0,10);
+              for(const offset of [1,3,7,14,30,60,180,210,240]){
+                const checkin=new Date(Date.parse(today)+offset*86400000).toISOString().slice(0,10);
+                const checkout=new Date(Date.parse(checkin)+n*86400000).toISOString().slice(0,10);
+                q={checkin,checkout,adults:2,childAges:[]};
+                const a=await post('/api/booking/availability',q);
+                if(a.status===409){console.log('Unavailable',checkin,n,String(a.data.error||'').slice(0,120));continue;}
+                assert.equal(a.status,200);
+                room=a.data.camere.find(r=>r.bookableForGuests&&Number(r.pret_camera)>0);
+                if(room)break;
+              }
               if(!room){console.log('SKIP no eligible room',n);continue;}
               const body={...q,action:'initial_booking',orderId:randomUUID(),roomId:String(room.id_camera),rateId:String(room.id_rateplan),expectedPrice:String(room.pret_camera),name:'TEST CI',email:'test@example.com',phone:'0700000000',payInFull:full};
               const x=await post('/api/create-checkout-session',body);
