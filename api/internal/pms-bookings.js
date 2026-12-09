@@ -1,0 +1,16 @@
+const {timingSafeEqual}=require('node:crypto');
+const {getBookings}=require('../../backend/pms/read.cjs');
+module.exports=async(req,res)=>{
+ res.setHeader('Cache-Control','no-store');
+ if(req.method!=='POST')return res.status(405).json({error:'POST required'});
+ const secret=process.env.PMS_INTERNAL_SECRET;
+ if(!secret||secret.length<32)return res.status(503).json({error:'Internal endpoint disabled'});
+ const actual=Buffer.from(String(req.headers.authorization||''));
+ const expected=Buffer.from('Bearer '+secret);
+ if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return res.status(401).json({error:'Unauthorized'});
+ try{
+ const b=typeof req.body==='string'?JSON.parse(req.body):req.body;
+ const bookings=await getBookings(b);
+ return res.status(200).json({bookings});
+ }catch{return res.status(502).json({error:'PMS read failed; verify query and response format'});}
+};
