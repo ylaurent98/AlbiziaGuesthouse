@@ -605,7 +605,14 @@ void main(){ float b=bicubic(uv); float w=max(fwidth(b)*.8,1e-4); float al=smoot
     size(); updateMask(); reachC=target(); steps(300);
     if(RM){ const settle=()=>{ updateMask(); reachC=target(); steps(900); draw(); }; settle(); let tm; addEventListener('scroll',()=>{ clearTimeout(tm); tm=setTimeout(settle,200); },{passive:true}); window.addEventListener('themechange',draw); let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ size(); settle(); },200); }); }
     else {
-      const loop=()=>{ updateMask(); reachC+=(target()-reachC)*.12; steps(56); draw(); requestAnimationFrame(loop); };
+      let bookingVisible=false;
+      new IntersectionObserver(([entry])=>{ bookingVisible=entry.isIntersecting; })
+        .observe(document.getElementById('rezerva'));
+      const loop=()=>{
+        requestAnimationFrame(loop);
+        if(bookingVisible) return;
+        updateMask(); reachC+=(target()-reachC)*.12; steps(56); draw();
+      };
       requestAnimationFrame(loop);
       let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ size(); collect(); },200); });
       document.getElementById('langBtn')?.addEventListener('click',()=>setTimeout(collect,50));
