@@ -8,7 +8,7 @@ module.exports=async(req,res)=>{
  const live=PAYMENT_MODE==='live'&&process.env.ENABLE_LIVE_PAYMENT_WEBHOOK==='true'&&/^sk_live_/.test(STRIPE_SECRET_KEY||'');
  const sandbox=PAYMENT_MODE==='test'&&/^sk_test_/.test(STRIPE_SECRET_KEY||'');
  if((!live&&!sandbox)||!STRIPE_WEBHOOK_SECRET)return res.status(503).json({error:'Webhook disabled'});
- const stripe=new Stripe(STRIPE_SECRET_KEY);
+ const stripe=new Stripe(STRIPE_SECRET_KEY,{timeout:5000,maxNetworkRetries:0});
  let event;
  try{
   const chunks=[];let size=0;
@@ -22,7 +22,12 @@ module.exports=async(req,res)=>{
   if(session.livemode!==live||session.mode!=='payment')throw new Error('Invalid session');
   if(event.type==='checkout.session.expired'){if(live)await require('../../backend/payments/live-expire.cjs').expireLive(session);else await releaseExpired(session);return res.status(200).json({received:true});}
   if(session.payment_status!=='paid')return res.status(200).json({received:true});
-  if(live){await require('../../backend/payments/live-confirm.cjs').confirmLive(session);return res.status(200).json({received:true});}
+  if(live){const confirmed=await require('../../backend/payments/live-confirm.cjs').confirmLive(session);
+   if(confirmed.pmsState==='pending'&&process.env.ENABLE_PMS_PAYMENT_WRITES==='true'&&process.env.ENABLE_AUTOMATIC_PMS_DISPATCH==='true'){
+    const result=await require('../../backend/pms/register-live.cjs').registerLive(confirmed.orderId);
+    if(!result.claimed)return res.status(503).json({error:'Payment registration pending'});
+   }
+   return res.status(200).json({received:true});}
   await confirmPayment({orderId:session.metadata?.order_id,checkoutId:session.id,paymentId:session.payment_intent,amount:session.amount_total,currency:session.currency});
   return res.status(200).json({received:true});
  }catch{return res.status(503).json({error:'Payment verification or reconciliation failed'});}
