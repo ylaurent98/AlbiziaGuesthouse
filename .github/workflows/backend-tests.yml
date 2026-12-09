@@ -14,4 +14,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/pms-register-live.test.cjs tests/pms-reconcile.test.cjs
+      - run: node --test tests/pms-register-live.test.cjs tests/pms-reconcile.test.cjs tests/pms-review-live.test.cjs
