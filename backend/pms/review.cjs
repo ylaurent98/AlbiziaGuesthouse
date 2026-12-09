@@ -16,9 +16,11 @@ const fields='order_id,reservation_id,amount_minor,pms_state,pms_attempted_at,pm
 async function review(q){
  if(q.action==='payment_review_list')return {payments:await db('booking_payments','GET',{...filter,select:fields,order:'pms_attempted_at.asc.nullsfirst,order_id.asc',limit:'100'})};
  if(typeof q.orderId!=='string'||!uuid.test(q.orderId))throw Error('Invalid order');
- if(q.action==='payment_review_recorded'){
+ if(q.action==='payment_review_recorded'||q.action==='payment_review_retry'){
+ const retry=q.action==='payment_review_retry';
+ if(retry&&(q.verifiedAbsent!==true||q.reason?.trim().length<20))throw Error('Independent absence verification required');
  if(q.verified!==true||typeof q.reason!=='string'||q.reason.trim().length<10||q.reason.length>2000||typeof q.attemptedAt!=='string'||typeof q.checkedAt!=='string'||!Number.isFinite(Date.parse(q.attemptedAt))||!Number.isFinite(Date.parse(q.checkedAt)))throw Error('Manual verification required');
- const resolved=await db('rpc/resolve_pms_recorded','POST',{}, {p_order_id:q.orderId,p_attempted_at:q.attemptedAt,p_checked_at:q.checkedAt,p_reason:q.reason.trim()});
+ const resolved=await db(retry?'rpc/authorize_pms_retry':'rpc/resolve_pms_recorded','POST',{}, {p_order_id:q.orderId,p_attempted_at:q.attemptedAt,p_checked_at:q.checkedAt,p_reason:q.reason.trim()});
  if(typeof resolved!=='boolean')throw Error('Invalid resolution response');
  return {resolved,pmsWritePerformed:false};
  }
