@@ -29,7 +29,7 @@ async function initial(q,live=false,onStage=()=>{}){
  const total=Math.round(Number(room.pret_camera)*100);
  const nights=(Date.parse(q.checkout)-Date.parse(q.checkin))/86400000;
  onStage('deposit_policy');
- const deposit=calculateDeposit(total,q.checkin,q.checkout,await getDepositPercentage(nights),q.payInFull??false);
+ const deposit=calculateDeposit(total,q.checkin,q.checkout,await getDepositPercentage(nights,onStage),q.payInFull??false);
  const {SUPABASE_URL,SUPABASE_SECRET_KEY}=process.env;
  if(!SUPABASE_URL||!SUPABASE_SECRET_KEY)throw Error('Database unavailable');
  const base=new URL('/rest/v1/initial_booking_intents',SUPABASE_URL);
