@@ -6,12 +6,13 @@ const {availability}=require('../backend/5stardesk.cjs');
 module.exports = async (req,res) => {
   res.setHeader('Cache-Control','no-store');
   if(req.method !== 'POST') {res.setHeader('Allow','POST');return res.status(405).json({error:'POST required'});}
-  // Preview only: no PMS reservation or fulfillment is performed.
-  if(process.env.ENABLE_STRIPE_SAMPLE !== 'true' || process.env.PAYMENT_MODE !== 'test') return res.status(503).json({error:'Test checkout disabled'});
+  const live=process.env.PAYMENT_MODE==='live';
+  if(live?process.env.ENABLE_LIVE_INITIAL_CHECKOUT!=='true':(process.env.ENABLE_STRIPE_SAMPLE!=='true'||process.env.PAYMENT_MODE!=='test'))return res.status(503).json({error:'Checkout disabled'});
   let stage='parse_request';
   try {
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
-    if(body?.action==='initial_booking'){stage='initial_booking';return res.status(200).json(await require('../backend/payments/initial.cjs').initial(body));}
+    if(body?.action==='initial_booking'){stage='initial_booking';return res.status(200).json(await require('../backend/payments/initial.cjs').initial(body,live));}
+    if(live)return res.status(400).json({error:'Initial booking action required'});
     if(!body || typeof body.roomId!=='string' || typeof body.rateId!=='string') return res.status(400).json({error:'Room and rate required'});
     stage='availability';
     const quote=await availability(body);
