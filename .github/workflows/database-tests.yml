@@ -48,3 +48,19 @@ jobs:
           end;
           $$;
           SQL
+      - name: Concurrent allocation must not overbook balance
+        run: |
+          set +e
+          psql -v ON_ERROR_STOP=1 -c "begin; select public.allocate_live_checkout(456,6000,10000,now(),'{}'::jsonb); select pg_sleep(2); commit;" > /tmp/alloc-a.log 2>&1 &
+          a=$!
+          sleep 0.3
+          psql -v ON_ERROR_STOP=1 -c "select public.allocate_live_checkout(456,6000,10000,now(),'{}'::jsonb);" > /tmp/alloc-b.log 2>&1 &
+          b=$!
+          wait "$a"; ra=$?
+          wait "$b"; rb=$?
+          set -e
+          cat /tmp/alloc-a.log /tmp/alloc-b.log
+          test "$ra" -eq 0
+          test "$rb" -ne 0
+          grep -q 'Insufficient available balance' /tmp/alloc-b.log
+          test "$(psql -Atc 'select coalesce(sum(amount_minor),0) from public.booking_payments where reservation_id=456')" = 6000
