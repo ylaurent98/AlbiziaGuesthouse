@@ -11,6 +11,7 @@ function validate(q){
  if(!/^\S+@\S+\.\S+$/.test(q.email)||!/^\d+(\.\d{1,2})?$/.test(q.expectedPrice)||q.payInFull!==undefined&&typeof q.payInFull!=='boolean')throw Error('Invalid booking details');
 }
 async function initial(q,live=false){
+ if(live)throw Error('Live initial checkout paused pending payment-first fulfillment');
  if(live){if(process.env.PAYMENT_MODE!=='live'||process.env.ENABLE_LIVE_INITIAL_CHECKOUT!=='true'||process.env.ENABLE_LIVE_BOOKINGS!=='true'||process.env.ENABLE_LIVE_PAYMENT_WEBHOOK!=='true'||!process.env.STRIPE_WEBHOOK_SECRET||!/^sk_live_/.test(process.env.STRIPE_SECRET_KEY||'')||(process.env.PAYMENT_PROVIDER||'stripe')!=='stripe')throw Error('Live booking disabled');}
  else 
  if(process.env.PAYMENT_MODE!=='test'||process.env.ENABLE_STRIPE_SAMPLE!=='true'||(process.env.PAYMENT_PROVIDER||'stripe')!=='stripe'||!/^sk_test_/.test(process.env.STRIPE_SECRET_KEY||''))throw Error('Initial sandbox checkout disabled');
