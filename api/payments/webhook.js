@@ -20,7 +20,7 @@ module.exports=async(req,res)=>{
  try{
   const session=await stripe.checkout.sessions.retrieve(event.data.object.id);
   if(session.livemode!==live||session.mode!=='payment')throw new Error('Invalid session');
-  if(event.type==='checkout.session.expired'){if(live)return res.status(503).json({error:'Live expiration requires reconciliation'});await releaseExpired(session);return res.status(200).json({received:true});}
+  if(event.type==='checkout.session.expired'){if(live)await require('../../backend/payments/live-expire.cjs').expireLive(session);else await releaseExpired(session);return res.status(200).json({received:true});}
   if(session.payment_status!=='paid')return res.status(200).json({received:true});
   if(live){await require('../../backend/payments/live-confirm.cjs').confirmLive(session);return res.status(200).json({received:true});}
   await confirmPayment({orderId:session.metadata?.order_id,checkoutId:session.id,paymentId:session.payment_intent,amount:session.amount_total,currency:session.currency});
