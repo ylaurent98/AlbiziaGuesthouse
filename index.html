@@ -146,29 +146,31 @@ p{margin:0 0 1em;max-width:62ch}
 </section>
 
 <style>
-.leafpin{background:var(--surface);overflow:clip;transition:background-color .6s,color .6s}
-.leafpin.night{background:#132320;color:#F2EFE6}
-.leafgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;min-height:100svh}
-.leafgrid svg{width:100%;max-height:70svh}
+/* The day/night scene uses native sticky positioning so it still works if the GSAP CDN is unavailable. */
+.leafpin{--story-bg:#FEF4EA;--story-ink:#700B2D;background:var(--story-bg);color:var(--story-ink);overflow:clip}
+.leafgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,6vw,92px);align-items:start}
+.daynight-visual{position:sticky;top:76px;height:calc(100svh - 76px);display:grid;place-items:center;align-self:start;pointer-events:none}
+.daynight-badge{display:block;width:100%;max-height:76svh;overflow:visible}
 .step{margin-bottom:32px}
 .steps.pinning{position:relative;min-height:280px}
 .steps.pinning .step{position:absolute;inset:0;opacity:0;margin:0}
 .steps.pinning .step:first-child{opacity:1}
 .step h2{margin:10px 0 16px}
+#frunze .step{min-height:calc(100svh - 76px);display:flex;flex-direction:column;justify-content:center;margin:0;padding:40px 0}
+#frunze .step p:last-child{margin-bottom:0}
 @media(max-width:760px){
-  .leafgrid{display:block;min-height:0;padding-block:0 30svh}
-  #frond{position:sticky;top:70px;z-index:1;display:block;width:100%;height:40svh;max-height:none;padding:10px 0;background:var(--surface);transition:background-color .6s}
-  .leafpin.night #frond{background:#132320}
-  .leafpin{background-color:var(--surface)}.leafpin.night{background-color:#132320}
+  .leafgrid{display:block;min-height:0;padding-block:0}
+  .daynight-visual{top:70px;height:39svh;z-index:2;background:var(--story-bg);padding:10px 0}
+  .daynight-badge{width:100%;height:100%;max-height:none}
   #frunze .steps{position:relative;z-index:0}
-  #frunze .step{min-height:62svh;display:flex;flex-direction:column;justify-content:center;margin:0;opacity:.18;transform:translateY(16px);transition:opacity .45s,transform .45s}
-  #frunze .step.on{opacity:1;transform:none}
+  #frunze .step{min-height:57svh;padding:20px 0 40px}
 }
+@media(prefers-reduced-motion:reduce){.daynight-visual{scroll-behavior:auto}}
 </style>
 <section class="leafpin" id="frunze" aria-label="Ziua și noaptea arborelui de mătase">
   <div class="band" style="padding-block:0">
     <div class="wrap leafgrid">
-      <svg id="frond" class="canopy" data-state="day" viewBox="0 0 200 200" role="img" aria-label="Disco ball sub arborele de mătase: frunzele se deschid ziua și se închid seara"></svg>
+      <div class="daynight-visual"><svg id="frond" class="daynight-badge" viewBox="0 0 220 170" role="img" aria-label="Floarea-soare apune, luna răsare și frunzele arborelui de mătase se pliază seara"></svg></div>
       <div class="steps">
         <div class="step"><p class="mono">01 · FRUNZE</p><h2>Ziua, frunzele se deschid.</h2><p>Arborele de mătase are frunze fine, compuse din zeci de foliole mici. Dimineața se întind spre lumină, ca o grădină care se trezește odată cu tine.</p></div>
         <div class="step"><p class="mono">02 · RITM</p><h2>După-amiaza e pentru ritm.</h2><p>Daytime disco sub copaci, ateliere, bucătărie comună. Energia locului se adună când soarele e încă sus.</p></div>
@@ -504,25 +506,92 @@ function setCanopy(svg,t){
   svg.querySelector('.shine').setAttribute('opacity',1-t);
 }
 const canopies=[...document.querySelectorAll('svg.canopy')]; canopies.forEach(buildCanopy);
-function animateCanopy(svg,from,to,dur=1600){ if(RM){setCanopy(svg,to);return;} const t0=performance.now(); const step=n=>{const p=Math.min(1,(n-t0)/dur), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2; setCanopy(svg,lerp(from,to,e)); if(p<1) requestAnimationFrame(step);}; requestAnimationFrame(step); }
+/* ---------- experimental sunset badge: the same traced leaves open and droop ---------- */
+// These editable path outlines were traced from the supplied day/night badge image.
+// Leaf coordinates use the common stem at (0,0), so the originals can move without redrawing.
+const SUNSET_PATHS = {"left":"M-49.24 -39.5C-46.43 -39.81 -41.34 -39.98 -38.5 -39.74C-35.66 -39.5 -30.8 -38.48 -28.5 -37.83C-26.2 -37.18 -22.65 -35.86 -20.5 -34.81C-18.35 -33.75 -13.86 -31 -11.87 -29.5C-9.88 -28 -6.85 -25.28 -5.3 -23.5C-3.74 -21.72 -1.24 -18.8 -0.5 -16.55C0.24 -14.3 0.03 -0.67 -0.04 -0.5C-0.11 -0.33 -0.33 -0.1 -0.5 -0.04C-0.67 0.02 -3.33 -0.5 -3.33 -0.5C-3.33 -0.5 -2.06 -1.85 -1.8 -2.5C-1.54 -3.15 -1.02 -8.37 -1.01 -9.5C-1.01 -10.63 -1.06 -12.44 -1.44 -13.5C-1.81 -14.56 -3.61 -17.22 -4.67 -18.5C-5.74 -19.78 -8.76 -23.07 -9.5 -23.11C-10.24 -23.15 -11.16 -22.1 -11.6 -21.5C-12.04 -20.9 -13.99 -14.01 -14.8 -12.5C-15.62 -10.99 -18.02 -7.99 -18.5 -7.63C-18.98 -7.27 -19.94 -6.94 -20.5 -6.86C-21.06 -6.77 -21.98 -6.8 -22.5 -7.01C-23.02 -7.21 -24.12 -8.02 -24.44 -8.5C-24.76 -8.98 -24.94 -9.92 -24.98 -10.5C-25.02 -11.08 -24.79 -13.28 -24.5 -14.32C-24.21 -15.35 -23.32 -17.42 -22.63 -18.5C-21.95 -19.58 -15.74 -25.91 -15.81 -26.5C-15.87 -27.09 -16.91 -27.76 -17.5 -27.78C-18.09 -27.79 -20.12 -26.32 -20.92 -25.5C-21.72 -24.68 -27.93 -14.03 -29.06 -12.5C-30.19 -10.97 -32.76 -7.9 -33.5 -7.34C-34.24 -6.79 -35.63 -6.06 -36.5 -6C-37.37 -5.93 -39.11 -6.53 -39.5 -6.86C-39.89 -7.19 -40.16 -8 -40.28 -8.5C-40.4 -9 -40.5 -14.02 -40.5 -14.02C-40.5 -14.02 -45.06 -7.91 -45.54 -7.5C-46.01 -7.09 -46.94 -6.5 -47.5 -6.41C-48.06 -6.31 -49.02 -6.44 -49.5 -6.74C-49.98 -7.04 -50.59 -7.97 -50.77 -8.5C-50.96 -9.03 -50.95 -9.94 -50.88 -10.5C-50.8 -11.06 -49.32 -16.14 -48.5 -17.85C-47.68 -19.56 -45.99 -22.06 -44.76 -23.5C-43.53 -24.94 -35.67 -31.64 -35.5 -32.02C-35.33 -32.41 -35.5 -33.53 -35.5 -33.53C-35.5 -33.53 -38.48 -33.31 -39.5 -32.8C-40.52 -32.28 -42.46 -30.15 -43.5 -29.01C-44.54 -27.87 -50.42 -20.39 -51.74 -18.5C-53.07 -16.61 -55.53 -12.21 -56.12 -11.5C-56.7 -10.79 -57.74 -9.74 -58.5 -9.23C-59.26 -8.72 -60.67 -8.03 -61.5 -7.88C-62.33 -7.73 -63.91 -7.85 -64.5 -8.08C-65.09 -8.31 -65.87 -9.01 -66.24 -9.5C-66.62 -9.99 -67.04 -10.89 -67.14 -11.5C-67.25 -12.11 -67.14 -13.69 -66.9 -14.5C-66.66 -15.31 -65.44 -17.45 -64.72 -18.5C-64 -19.55 -62.48 -21.33 -61.5 -22.34C-60.52 -23.34 -54.57 -28.5 -54.57 -28.5C-54.57 -28.5 -55.21 -28.93 -55.5 -28.95C-55.79 -28.97 -56.46 -28.68 -56.81 -28.5C-57.15 -28.32 -68.15 -20.18 -69.5 -19.31C-70.85 -18.44 -73.15 -16.87 -74.5 -16.49C-75.85 -16.11 -78.57 -16.02 -79.5 -16.33C-80.43 -16.63 -81.84 -17.76 -82.24 -18.5C-82.65 -19.24 -82.73 -20.68 -82.55 -21.5C-82.37 -22.32 -81.38 -23.75 -80.75 -24.5C-80.12 -25.25 -74.56 -30.05 -73.5 -30.82C-72.44 -31.58 -70.67 -32.62 -69.5 -33.21C-68.33 -33.8 -61.83 -36.68 -59.13 -37.5C-56.43 -38.32 -52.05 -39.19 -49.24 -39.5ZM-26.5 -31.71C-26.94 -31.59 -30.5 -28.91 -31.5 -27.65C-32.5 -26.4 -34.01 -22.5 -34.01 -22.5C-34.01 -22.5 -23.93 -30.11 -23.91 -30.5C-23.88 -30.89 -24.52 -31.32 -24.87 -31.5C-25.21 -31.68 -26.06 -31.84 -26.5 -31.71Z","right":"M40.35 -39.5C41.78 -39.62 44.06 -39.68 45.5 -39.58C46.94 -39.48 54.22 -38.59 57.5 -37.7C60.78 -36.81 67.34 -34.07 69.5 -33C71.66 -31.92 75.55 -29.49 76.86 -28.5C78.16 -27.51 80.6 -25.25 81.14 -24.5C81.69 -23.75 82.43 -22.34 82.55 -21.5C82.68 -20.66 82.54 -19.24 82.12 -18.5C81.69 -17.76 80.39 -16.72 79.5 -16.43C78.61 -16.15 76.58 -16.32 75.5 -16.61C74.42 -16.9 71.81 -18.32 70.5 -19.2C69.19 -20.08 62.55 -26.07 61.5 -26.79C60.45 -27.5 58.21 -28.67 57.5 -28.93C56.79 -29.19 54.86 -29.5 54.86 -29.5C54.86 -29.5 64.76 -20.12 65.5 -19.18C66.24 -18.24 67.4 -16.3 67.68 -15.5C67.96 -14.7 68.17 -13.11 68.09 -12.5C68 -11.89 67.55 -10.99 67.19 -10.5C66.82 -10.01 66.08 -9.25 65.5 -9C64.92 -8.75 63.32 -8.53 62.5 -8.74C61.68 -8.95 58.67 -10.94 57.5 -12.17C56.33 -13.39 54.6 -17.06 53.56 -18.5C52.52 -19.94 50.67 -22.03 49.5 -23.37C48.33 -24.71 44.27 -29.24 43.5 -29.93C42.73 -30.62 40.5 -32.1 40.5 -32.1C40.5 -32.1 40.14 -31.69 40.16 -31.5C40.19 -31.31 46.25 -25.81 47.99 -23.5C49.72 -21.19 52.66 -15.57 53.05 -14.5C53.43 -13.43 53.8 -11.08 53.77 -10.5C53.74 -9.92 53.49 -9 53.18 -8.5C52.88 -8 52.02 -7.15 51.5 -6.94C50.98 -6.72 50.03 -6.7 49.5 -6.87C48.97 -7.04 47.22 -8.38 46.5 -9.15C45.78 -9.92 35.24 -26.38 34.5 -27.26C33.76 -28.14 32.36 -29.5 31.5 -30.06C30.64 -30.62 28.43 -31.6 28.11 -31.5C27.79 -31.4 27.39 -30.84 27.43 -30.5C27.48 -30.16 31.98 -26.87 33.5 -25.21C35.02 -23.55 39.06 -18.07 39.83 -16.5C40.6 -14.93 41.59 -11.59 41.59 -10.5C41.59 -9.41 41.12 -7.39 40.5 -6.78C39.88 -6.17 38.37 -5.85 37.5 -5.93C36.63 -6.02 35.13 -6.89 34.36 -7.5C33.59 -8.11 31.88 -10.29 31.08 -11.5C30.29 -12.71 25.2 -23.35 24.5 -24.34C23.8 -25.33 22 -27.15 21.5 -27.47C21 -27.79 19.73 -28.23 19.5 -28.17C19.27 -28.1 18.98 -27.74 18.97 -27.5C18.97 -27.26 21.8 -24.02 22.65 -22.5C23.5 -20.98 25.21 -16.59 25.49 -15.5C25.77 -14.41 26 -12.37 25.93 -11.5C25.86 -10.63 25.4 -9.02 25.08 -8.5C24.77 -7.98 24.01 -7.28 23.5 -7.01C22.99 -6.73 22.07 -6.52 21.5 -6.52C20.93 -6.51 20.02 -6.73 19.5 -6.97C18.98 -7.2 17.95 -7.91 17.5 -8.44C17.05 -8.97 15.77 -11.28 15.36 -12.5C14.95 -13.72 13.67 -23.16 13.49 -23.5C13.31 -23.84 12.79 -24.36 12.5 -24.43C12.21 -24.49 11.75 -24.27 11.5 -24.11C11.25 -23.96 7.31 -20.04 6.22 -18.5C5.13 -16.96 3.72 -14.3 3.15 -12.5C2.57 -10.7 1.84 -4.06 1.82 -3.5C1.8 -2.94 1.79 -1.87 1.96 -1.5C2.13 -1.13 3 -0.5 3 -0.5C3 -0.5 0.64 0.09 0.05 -0.5C-0.53 -1.09 -1.07 -10.78 0.17 -14.5C1.4 -18.22 7.26 -24.59 8.5 -25.88C9.74 -27.17 12.03 -28.85 13.5 -29.87C14.97 -30.9 21.29 -34.75 22.82 -35.5C24.35 -36.25 26.85 -37.25 28.5 -37.68C30.15 -38.12 38.91 -39.38 40.35 -39.5Z","corona":"M0.45 -89.5C0.77 -89.84 1.58 -90.3 2 -90.11C2.42 -89.91 6.17 -77.15 7 -75.97C7.83 -74.79 9.96 -73.15 11 -72.72C12.04 -72.29 14.13 -72.23 15 -72.31C15.87 -72.39 17.24 -72.76 18 -73.19C18.76 -73.62 22.5 -76.98 24 -78.7C25.5 -80.41 28.74 -85.73 29 -85.84C29.26 -85.95 29.8 -85.85 30 -85.65C30.2 -85.44 30.19 -84.83 30.21 -84.5C30.23 -84.17 29.7 -76.92 29.8 -75.5C29.9 -74.08 30.47 -71.38 30.75 -70.5C31.03 -69.62 31.59 -68.24 32.13 -67.5C32.68 -66.76 34.04 -65.41 35 -64.92C35.96 -64.43 38.15 -64.1 39 -64.08C39.85 -64.07 41.17 -64.4 42 -64.6C42.83 -64.79 44.94 -65.32 46 -65.83C47.06 -66.34 52.71 -70.57 53 -70.61C53.29 -70.66 53.85 -70.55 54 -70.3C54.15 -70.04 51.11 -58.35 51.07 -57.5C51.04 -56.65 51.18 -55.29 51.49 -54.5C51.8 -53.71 52.77 -52.12 53.58 -51.5C54.4 -50.88 57.4 -49.77 59 -49.63C60.6 -49.49 70.68 -51.65 71 -51.51C71.32 -51.38 71.72 -50.85 71.73 -50.5C71.74 -50.15 67.28 -44.1 66.74 -42.5C66.21 -40.9 66.08 -37.67 66.2 -36.5C66.32 -35.33 66.65 -33.38 67.43 -32.5C68.21 -31.62 71.34 -30.42 73 -30.01C74.66 -29.61 85.73 -29.3 86 -29.19C86.27 -29.08 86.79 -28.5 86.79 -28.5C86.79 -28.5 75.55 -19.93 75 -19.26C74.45 -18.59 73.86 -17.33 73.61 -16.5C73.37 -15.67 72.73 -12.87 73.06 -11.5C73.4 -10.13 74.87 -8.07 76 -7.11C77.13 -6.15 88.22 -1.5 88.22 -1.5C88.22 -1.5 79.08 -0.2 76 -0.07C72.92 0.06 65.86 -0.27 65 -0.44C64.14 -0.6 62.66 -0.86 62.06 -1.5C61.46 -2.14 59.65 -10.69 58.59 -13.5C57.53 -16.31 55.51 -20.6 54 -23.2C52.49 -25.8 49.21 -30.63 47 -33.25C44.79 -35.87 40.14 -40.72 37 -43.08C33.86 -45.43 25.49 -50.04 22 -51.45C18.51 -52.85 11.22 -54.46 9 -54.84C6.78 -55.23 3.25 -55.61 1 -55.56C-1.25 -55.51 -13.28 -53.79 -15 -53.41C-16.72 -53.03 -19.37 -52.22 -21 -51.55C-22.63 -50.87 -31.94 -46 -34 -44.71C-36.06 -43.41 -39.22 -41.2 -41 -39.55C-42.78 -37.89 -51.91 -27.09 -53.06 -25.5C-54.21 -23.91 -55.82 -21.26 -56.68 -19.5C-57.55 -17.74 -60.49 -10.41 -60.98 -8.5C-61.46 -6.59 -61.62 -1.93 -61.83 -1.5C-62.03 -1.07 -62.56 -0.47 -63 -0.29C-63.44 -0.1 -84.17 -0.25 -85 -0.4C-85.83 -0.56 -87.82 -1.5 -87.82 -1.5C-87.82 -1.5 -78.28 -6.36 -77 -7.68C-75.72 -9.01 -74.06 -12.37 -73.9 -13.5C-73.74 -14.63 -74.29 -16.46 -74.76 -17.5C-75.24 -18.54 -76.95 -20.71 -78 -21.79C-79.05 -22.88 -86.17 -28.25 -86.28 -28.5C-86.4 -28.75 -86.47 -29.31 -86.26 -29.5C-86.06 -29.69 -79.14 -29.03 -78 -29.12C-76.86 -29.21 -75.09 -29.61 -74 -29.94C-72.91 -30.28 -70.98 -30.95 -70 -31.59C-69.02 -32.23 -67.46 -33.43 -66.98 -34.5C-66.5 -35.57 -66.14 -39.63 -66.73 -41.5C-67.32 -43.37 -71.67 -47.79 -72.05 -48.5C-72.43 -49.21 -73 -51.23 -73 -51.23C-73 -51.23 -63.13 -48.16 -62 -48.08C-60.87 -48 -59.09 -48.3 -58 -48.61C-56.91 -48.93 -54.85 -49.65 -53.91 -50.5C-52.98 -51.35 -51.87 -53.7 -51.59 -54.5C-51.3 -55.3 -51.05 -56.65 -51.1 -57.5C-51.14 -58.35 -55 -71.82 -55 -71.82C-55 -71.82 -45.59 -65.55 -44 -64.95C-42.41 -64.35 -39.36 -63.88 -38 -63.98C-36.64 -64.09 -34.49 -64.73 -33.36 -65.5C-32.24 -66.27 -30.1 -68.95 -29.31 -70.5C-28.51 -72.05 -27.9 -74.77 -27.69 -76.5C-27.47 -78.23 -27.91 -83.01 -27.8 -83.5C-27.69 -83.99 -27 -85.09 -27 -85.09C-27 -85.09 -18.98 -75.1 -18 -74.3C-17.02 -73.49 -15.09 -72.41 -14 -72.16C-12.91 -71.9 -11.08 -72.01 -10 -72.3C-8.92 -72.59 -6.81 -73.58 -5.88 -74.5C-4.94 -75.42 -2.88 -79.49 -2 -81.57C-1.12 -83.64 0.13 -89.16 0.45 -89.5Z","moon":"M-2.94 -81.5C-1.66 -81.58 3.69 -81.28 5.5 -80.75C7.31 -80.23 10.44 -78.43 11.5 -77.68C12.56 -76.93 14.19 -75.27 14.85 -74.5C15.51 -73.73 16.41 -72.39 16.9 -71.5C17.4 -70.61 18.31 -68.67 18.67 -67.5C19.03 -66.33 19.48 -64.14 19.5 -62.81C19.52 -61.47 19.12 -58.2 18.58 -56.5C18.04 -54.8 16.66 -52.01 15.53 -50.5C14.39 -48.99 11.28 -45.98 9.5 -44.88C7.72 -43.77 4.07 -42.5 2.5 -42.25C0.93 -42 -3.16 -42.5 -3.16 -42.5C-3.16 -42.5 1.65 -47.05 2.5 -48.16C3.35 -49.27 4.43 -51.21 4.97 -52.5C5.52 -53.79 6.52 -57.12 6.74 -58.5C6.95 -59.88 7 -62.11 6.84 -63.5C6.69 -64.89 6.14 -67.17 5.59 -68.5C5.04 -69.83 3.63 -72.42 2.5 -73.67C1.37 -74.92 -0.98 -76.57 -2.5 -77.39C-4.02 -78.21 -8.3 -79.5 -8.3 -79.5C-8.3 -79.5 -7.72 -80.31 -7.4 -80.5C-7.07 -80.69 -4.21 -81.42 -2.94 -81.5Z"};
 const frond=document.getElementById('frond');
-
-/* mobile: canopy sticks at the top, steps 1-4 change on scroll */
-{
-  const sec=document.getElementById('frunze'), mSteps=[...sec.querySelectorAll('.step')], mq=matchMedia('(max-width:760px)');
-  let q=false;
-  function syncMobile(){
-    if(!mq.matches){ sec.classList.remove('night'); mSteps.forEach(x=>x.classList.remove('on')); return; }
-    const box=sec.querySelector('.steps').getBoundingClientRect(), vh=innerHeight;
-    const p=Math.max(0,Math.min(1,(vh*.55-box.top)/box.height));
-    const idx=Math.min(mSteps.length-1,Math.floor(p*mSteps.length));
-    mSteps.forEach((x,i)=>x.classList.toggle('on',i===idx));
-    const t=p<.4?lerp(.85,0,p/.4):p<.72?0:Math.min(1,(p-.72)/.18);
-    setCanopy(frond,t); sec.classList.toggle('night',idx===mSteps.length-1);
-  }
-  addEventListener('scroll',()=>{ if(!q){q=true;requestAnimationFrame(()=>{q=false;syncMobile();});} },{passive:true});
-  mq.addEventListener('change',syncMobile); addEventListener('resize',syncMobile); syncMobile();
+const sunsetSection=document.getElementById('frunze');
+const sunsetStage=sunsetSection.querySelector('.daynight-visual');
+const nightArch='M-94 0A94 94 0 0 1 94 0Z';
+const star='M0-10C.7-3 3-1 7 0 3 1 .7 3 0 10-.7 3-3 1-7 0-3-1-.7-3 0-10Z';
+// Mimosa filaments follow the fan in the day mark, alternating long and short stalks.
+const fanTips=[[-48,-5],[-42,-16],[-34,-27],[-25,-22],[-19,-36],[-9,-31],[0,-40],[9,-31],[19,-36],[25,-22],[34,-27],[42,-16],[48,-5]];
+frond.innerHTML=`<defs><clipPath id="sunset-horizon"><path d="M0 0H220V117H0Z"/></clipPath><clipPath id="sunset-night-clip"><path class="sunset-sky-clip" d="${nightArch}"/></clipPath></defs>
+  <g clip-path="url(#sunset-horizon)">
+    <path class="sunset-corona" d="${SUNSET_PATHS.corona}" fill="#FC819F"/>
+    <path class="sunset-sky" d="${nightArch}" fill="#700B2D"/>
+    <g class="sunset-flower">
+      <g fill="none" stroke="#700B2D" stroke-width="1.5" stroke-linecap="round">
+        ${fanTips.map(([x,y])=>`<path d="M0 0Q${(x*.56).toFixed(2)} ${(y*.37).toFixed(2)} ${x} ${y}"/>`).join('')}
+      </g>
+      <g fill="#FC819F">${fanTips.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2===0?4.7:3.6}"/>`).join('')}</g>
+    </g>
+    <g clip-path="url(#sunset-night-clip)"><g class="sunset-moon" fill="#FEF4EA"><path d="${SUNSET_PATHS.moon}"/></g>
+    <g class="sunset-stars" fill="#FEF4EA"><path d="${star}" transform="translate(79 55) scale(.78)"/><path d="${star}" transform="translate(151 57) scale(.78)"/></g></g>
+  </g>
+  <g class="sunset-leaves" fill-rule="evenodd"><path class="sunset-stem" fill="none" stroke-width="1.5" stroke-linecap="round"/><path class="sunset-left" d="${SUNSET_PATHS.left}"/><path class="sunset-right" d="${SUNSET_PATHS.right}"/></g>`;
+const scene={};
+for(const key of ['corona','sky','sky-clip','flower','moon','stars','leaves','stem','left','right']) scene[key]=frond.querySelector('.sunset-'+key);
+const clamp01=v=>Math.max(0,Math.min(1,v));
+function smoothBetween(a,b,p){const t=clamp01((p-a)/(b-a));return t*t*(3-2*t);}
+function rgbLuminance(rgb){return rgb.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);}
+const sceneDark='#39071D', sceneLight='#FEF4EA';
+let previousSunset=-1;
+function renderSunset(p){
+  p=clamp01(p);
+  if(RM) p=p<.68?0:1;
+  if(p===previousSunset)return;
+  previousSunset=p;
+  const set=smoothBetween(.29,.76,p);
+  const rise=smoothBetween(.40,.90,p);
+  const fold=smoothBetween(.31,.94,p);
+  const twilight=smoothBetween(.19,.62,p);
+  const dark=smoothBetween(.51,1,p);
+  // The pink corona and the actual fan move down behind one fixed horizon.
+  scene.corona.setAttribute('transform',`translate(110 ${117+set*98})`);
+  scene.corona.setAttribute('opacity',1-smoothBetween(.47,.78,p));
+  scene.flower.setAttribute('transform',`translate(110 ${109+set*67}) scale(${lerp(1,.80,set)})`);
+  scene.flower.setAttribute('opacity',1-smoothBetween(.61,.78,p));
+  // The burgundy semicircle and crescent rise after the flower has begun to set.
+  const skyTransform=`translate(110 ${117+(1-rise)*96})`;
+  scene.sky.setAttribute('transform',skyTransform);
+  scene['sky-clip'].setAttribute('transform',skyTransform);
+  scene.sky.setAttribute('opacity',smoothBetween(.39,.65,p));
+  scene.moon.setAttribute('transform',`translate(110 ${117+(1-rise)*112})`);
+  scene.moon.setAttribute('opacity',smoothBetween(.60,.90,p));
+  scene.stars.setAttribute('opacity',smoothBetween(.69,.98,p));
+  scene.stars.setAttribute('transform',`translate(0 ${(1-rise)*96})`);
+  // Never substitute a different leaf shape: lift the outer ends with a symmetric shear,
+  // keeping their shared stem joined throughout the movement.
+  const leafScale=lerp(.68,1,fold), rootY=lerp(155,117,smoothBetween(.30,.81,p));
+  const lift=lerp(.38,0,fold);
+  scene.left.setAttribute('transform',`matrix(${leafScale} ${lift} 0 ${leafScale} 110 ${rootY})`);
+  scene.right.setAttribute('transform',`matrix(${leafScale} ${-lift} 0 ${leafScale} 110 ${rootY})`);
+  const leafInk=mix('#700B2D','#FEF4EA',smoothBetween(.48,.83,p));
+  scene.leaves.setAttribute('fill',leafInk);
+  scene.stem.setAttribute('stroke',leafInk);
+  scene.stem.setAttribute('d',`M110 ${Math.min(rootY,109+set*67)}V${rootY}`);
+  scene.stem.setAttribute('opacity',1-smoothBetween(.30,.70,p));
+  // A cream → warm rose → deep wine background follows the story continuously.
+  const day=hex2rgb(sceneLight), dusk=hex2rgb('#E8A6A0'), night=hex2rgb(sceneDark);
+  const color=day.map((v,i)=>Math.round(lerp(lerp(v,dusk[i],twilight),night[i],dark)));
+  const bg=`rgb(${color.join(',')})`;
+  const lum=rgbLuminance(color), lightLum=rgbLuminance(hex2rgb(sceneLight)), darkLum=rgbLuminance(hex2rgb(sceneDark));
+  sunsetSection.style.setProperty('--story-bg',bg);
+  sunsetSection.style.setProperty('--story-ink',(lightLum+.05)/(lum+.05)>(lum+.05)/(darkLum+.05)?sceneLight:sceneDark);
+  frond.dataset.progress=p.toFixed(3);
 }
+function syncSunset(){
+  const box=sunsetSection.getBoundingClientRect();
+  const top=parseFloat(getComputedStyle(sunsetStage).top)||0;
+  renderSunset((top-box.top)/Math.max(1,box.height-innerHeight+top));
+}
+let sunsetPending=false;
+function queueSunset(){if(!sunsetPending){sunsetPending=true;requestAnimationFrame(()=>{sunsetPending=false;syncSunset();});}}
+addEventListener('scroll',queueSunset,{passive:true});addEventListener('resize',queueSunset);
+new ResizeObserver(queueSunset).observe(sunsetSection);
+renderSunset(0);syncSunset();
 
 /* ---------- live Turing growth spreading in from the right edge (Gray-Scott on the GPU) ---------- */
 {
@@ -775,7 +844,7 @@ void main(){ float b=bicubic(uv); float w=max(fwidth(b)*.8,1e-4); float al=smoot
 "Tipare generative":"Generative patterns","Tipar generativ animat":"Animated generative pattern",
 "Disco ball cu frunzele închise, noaptea":"Disco ball with its leaves closed, at night",
 "Disco ball cu frunzele deschise și floarea de mătase, ziua":"Disco ball with open leaves and the silk flower, by day",
-"Disco ball sub arborele de mătase: frunzele se deschid ziua și se închid seara":"Disco ball under the silk tree: the leaves open by day and close in the evening"
+"Floarea-soare apune, luna răsare și frunzele arborelui de mătase se pliază seara":"The flower-sun sets, the moon rises, and the silk tree leaves droop in the evening"
   };
   const RO={}; for(const k in EN) RO[EN[k]]=k;
   let lang='ro';
@@ -974,14 +1043,7 @@ if(window.gsap && window.ScrollTrigger && !RM){
   ScrollTrigger.create({trigger:'#top',start:'60% top',once:true,onEnter:()=>blow(0.6)});
   const mm=gsap.matchMedia();
   mm.add('(min-width:761px)',()=>{
-    const pinBoxes=document.querySelectorAll('#frunze .steps,#patsteps'); pinBoxes.forEach(b=>b.classList.add('pinning'));
-    const steps=gsap.utils.toArray('#frunze .step');
-    const tl=gsap.timeline({scrollTrigger:{trigger:'#frunze',start:'top top',end:'+=2400',pin:'#frunze > .band',scrub:.6}});
-    steps.forEach((s,i)=>{ if(i){ tl.to(steps[i-1],{opacity:0,y:-20,duration:.4},i); tl.fromTo(s,{opacity:0,y:20},{opacity:1,y:0,duration:.4},i); } });
-    const cs={t:.85}; setCanopy(frond,.85);
-    tl.to(cs,{t:0,duration:1.6,ease:'power1.out',onUpdate:()=>setCanopy(frond,cs.t)},0);
-    tl.to(cs,{t:1,duration:1,ease:'power1.inOut',onUpdate:()=>setCanopy(frond,cs.t)},3);
-    tl.to('#frunze',{backgroundColor:'#132320',color:'#F2EFE6',duration:1},3);
+    const pinBoxes=document.querySelectorAll('#patsteps'); pinBoxes.forEach(b=>b.classList.add('pinning'));
     const ps=gsap.utils.toArray('#patsteps .step');
     const tp=gsap.timeline({scrollTrigger:{trigger:'#tipare',start:'top top',end:'+=1800',pin:'#tipare > .band',scrub:.5,onUpdate:s=>{ mode=Math.min(2,Math.floor(s.progress*3)); }}});
     ps.forEach((s,i)=>{ if(i){ tp.to(ps[i-1],{opacity:0,duration:.3},i); tp.fromTo(s,{opacity:0},{opacity:1,duration:.3},i); } });
@@ -994,3 +1056,4 @@ if(window.gsap && window.ScrollTrigger && !RM){
 </script>
 </body>
 </html>
+
